@@ -4,6 +4,13 @@ Quick reference of what commands to run and when after making code changes.
 
 ---
 
+## Design principles
+- Prefer the upstream `sendspin-cpp` APIs and behavior. Keep local patches minimal, narrowly scoped, and explain why each is needed.
+- Follow Kodi add-on conventions and use Python APIs that match the Kodi versions this add-on supports. Consult the [Kodi add-on development overview](https://kodi.wiki/view/About_Add-ons) and its linked PyDocs.
+- Write clear, readable code with descriptive names and straightforward control flow. Avoid unexplained abbreviations and single-letter variables, except for conventional short-lived indices.
+
+---
+
 ## 1. Always Run (After Any Code Change)
 
 ```bash
