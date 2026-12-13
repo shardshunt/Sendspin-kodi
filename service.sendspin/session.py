@@ -4,6 +4,7 @@ import os
 import logger
 import xbmcaddon
 import xbmcgui
+from async_utils import run_blocking
 from service import SendspinServiceController
 
 import xbmc
@@ -168,8 +169,8 @@ async def run_session(controller: SendspinServiceController):
             except Exception as e:
                 log.warning(f"Could not update playing info tag after playback start: {e}")
             # Route Kodi's playback stream to virtual null-sink to release physical audio hardware
-            await asyncio.get_running_loop().run_in_executor(None, controller.route_kodi_to_null_sink)
-            await asyncio.get_running_loop().run_in_executor(None, controller.suspend_physical_sinks, True)
+            await run_blocking(controller.route_kodi_to_null_sink)
+            await run_blocking(controller.suspend_physical_sinks, True)
             xbmc.executebuiltin("Dialog.Close(all, true)")
             if is_setting_enabled("activate_visualisation_enabled"):
                 xbmc.executebuiltin("ActivateWindow(visualisation)")
@@ -189,12 +190,12 @@ async def run_session(controller: SendspinServiceController):
             if audio_claimed:
                 log.info("Releasing audio to Kodi before backend recovery...")
                 try:
-                    await asyncio.get_running_loop().run_in_executor(None, controller.release_sendspin_audio_to_kodi)
+                    await run_blocking(controller.release_sendspin_audio_to_kodi)
                 except Exception as e:
                     log.warning(f"Could not release audio during backend recovery: {e}")
 
             if controller.native_backend_available:
-                await asyncio.get_running_loop().run_in_executor(None, controller.restart_native_backend)
+                await run_blocking(controller.restart_native_backend)
 
             audio_claimed = False
             user_released_audio = False
@@ -211,20 +212,18 @@ async def run_session(controller: SendspinServiceController):
                 return False
 
             monitor.audio_device_setting_changed = False
-            changed_device = await asyncio.get_running_loop().run_in_executor(
-                None, controller.get_user_audio_device_change
-            )
+            changed_device = await run_blocking(controller.get_user_audio_device_change)
             if changed_device is None:
                 return False
 
             log.info("Kodi audio device changed in settings: %s", changed_device)
             if audio_claimed:
                 log.info("Releasing Sendspin audio before applying Kodi audio device change.")
-                await asyncio.get_running_loop().run_in_executor(None, controller.release_sendspin_audio)
+                await run_blocking(controller.release_sendspin_audio)
 
             controller.update_sendspin_audio_device(changed_device)
             if controller.native_backend_available:
-                await asyncio.get_running_loop().run_in_executor(None, controller.restart_native_backend)
+                await run_blocking(controller.restart_native_backend)
             return True
 
         log.info("Entering Sendspin service loop. Audio will be claimed on active playback.")
@@ -256,7 +255,7 @@ async def run_session(controller: SendspinServiceController):
                 if controller.native_backend_available:
                     controller.send_stop()
                 if audio_claimed:
-                    await asyncio.get_running_loop().run_in_executor(None, controller.release_sendspin_audio_to_kodi)
+                    await run_blocking(controller.release_sendspin_audio_to_kodi)
                 audio_claimed = False
                 user_released_audio = True
                 pending_reset_resume = False
@@ -274,7 +273,7 @@ async def run_session(controller: SendspinServiceController):
 
             was_audio_claimed_before = audio_claimed
             loop_time = asyncio.get_running_loop().time()
-            sendspin_state = await asyncio.get_running_loop().run_in_executor(None, controller.get_sendspin_state)
+            sendspin_state = await run_blocking(controller.get_sendspin_state)
             track_info = {}
             playback_state = {}
             audio_state = {}
@@ -335,7 +334,7 @@ async def run_session(controller: SendspinServiceController):
                         log.warning(
                             f"Stream failed to resume after reset (attempt {reset_retry_count}/5). Retrying play..."
                         )
-                        await asyncio.get_running_loop().run_in_executor(None, controller.send_play)
+                        await run_blocking(controller.send_play)
                         is_playing = True
                     else:
                         log.error("Stream failed to resume after 5 attempts. Giving up.")
@@ -408,16 +407,12 @@ async def run_session(controller: SendspinServiceController):
                     if not audio_claimed and not user_released_audio:
                         log.info("Sendspin playing: acquiring audio device.")
                         # Prepare Kodi's audio device (switch to alternate, suspend physical sinks, etc.)
-                        await asyncio.get_running_loop().run_in_executor(
-                            None, controller.prepare_kodi_audio_for_sendspin
-                        )
+                        await run_blocking(controller.prepare_kodi_audio_for_sendspin)
 
                         # Wait dynamically for Kodi to release the ALSA pcm device (up to 3.0s, polling every 100ms)
                         # This uses is_kodi_holding_pcm to prevent arbitrary static sleeps.
                         for attempt in range(30):
-                            is_holding = await asyncio.get_running_loop().run_in_executor(
-                                None, controller.is_kodi_holding_pcm
-                            )
+                            is_holding = await run_blocking(controller.is_kodi_holding_pcm)
                             if not is_holding:
                                 log.info(f"Kodi released the ALSA device (detected after {attempt * 0.1:.1f}s).")
                                 break
@@ -426,9 +421,7 @@ async def run_session(controller: SendspinServiceController):
                         # Now try to acquire the Sendspin daemon audio output (with quick retry in case of minor settling delays)
                         acquired = False
                         for _ in range(15):
-                            if await asyncio.get_running_loop().run_in_executor(
-                                None, controller.acquire_sendspin_audio
-                            ):
+                            if await run_blocking(controller.acquire_sendspin_audio):
                                 acquired = True
                                 break
                             await asyncio.sleep(0.1)
@@ -528,9 +521,7 @@ async def run_session(controller: SendspinServiceController):
                         f"mapped_sendspin_volume={mapped_volume}"
                     )
 
-                current_delay_ms = await asyncio.get_running_loop().run_in_executor(
-                    None, controller.get_delay_ms_setting
-                )
+                current_delay_ms = await run_blocking(controller.get_delay_ms_setting)
                 if current_delay_ms != controller._last_applied_delay_ms:
                     if controller.set_sendspin_delay(current_delay_ms):
                         log.info("Applied Sendspin delay from Kodi setting: %sms", current_delay_ms)
