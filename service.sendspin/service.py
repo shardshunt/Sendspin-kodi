@@ -1,4 +1,3 @@
-import asyncio
 import logging
 import os
 import platform
@@ -11,6 +10,7 @@ import xml.etree.ElementTree as ET
 import xbmcaddon
 import xbmcgui
 import xbmcvfs
+from async_utils import run_blocking
 from control import SendspinControlClient
 from kodi import KodiManager
 
@@ -627,7 +627,7 @@ class SendspinServiceController:
 
         if self.native_backend_available:
             self.logger.info("Leaving Kodi audio routing unchanged until Sendspin playback starts.")
-            ready = await asyncio.get_running_loop().run_in_executor(None, self._start_native_backend)
+            ready = await run_blocking(self._start_native_backend)
             if not ready:
                 self.logger.error("Native backend failed to start; Kodi audio routing remains unchanged.")
         else:
@@ -1078,5 +1078,5 @@ class SendspinServiceController:
             self.release_sendspin_audio_to_kodi()
         else:
             self.restore_kodi_audio_device()
-        await asyncio.get_running_loop().run_in_executor(None, self._stop_native_backend)
+        await run_blocking(self._stop_native_backend)
         await self.kodi.cleanup()
