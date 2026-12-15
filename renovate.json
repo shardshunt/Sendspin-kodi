@@ -1,6 +1,19 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": [
-    "config:recommended"
+  "extends": ["config:recommended"],
+  "timezone": "Pacific/Auckland",
+  "schedule": ["before 6am on Monday"],
+  "prConcurrentLimit": 1,
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/native/CMakeLists\\.txt$/"],
+      "matchStrings": [
+        "# renovate: datasource=github-releases depName=Sendspin/sendspin-cpp\\s+GIT_TAG (?<currentValue>v[0-9]+\\.[0-9]+\\.[0-9]+)"
+      ],
+      "depNameTemplate": "Sendspin/sendspin-cpp",
+      "datasourceTemplate": "github-releases",
+      "versioningTemplate": "semver"
+    }
   ]
 }
