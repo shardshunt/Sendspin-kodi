@@ -2,10 +2,9 @@ import os
 import sys
 from urllib.parse import parse_qs
 
+import xbmc
 import xbmcaddon
 import xbmcplugin
-
-import xbmc
 
 ADDON = xbmcaddon.Addon()
 ADDON_PATH = ADDON.getAddonInfo("path")

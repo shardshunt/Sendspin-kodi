@@ -12,6 +12,7 @@ deb [arch=arm64,armhf] http://ports.ubuntu.com/ubuntu-ports/ jammy-security main
     && dpkg --add-architecture armhf \
     && dpkg --add-architecture i386 \
     && apt-get update \
+    && apt-get install -y --no-install-recommends libc6:armhf \
     && apt-get install -y --no-install-recommends \
         ca-certificates cmake g++ git make patch pkg-config binutils \
         gcc-i686-linux-gnu g++-i686-linux-gnu \

@@ -2,10 +2,9 @@ import asyncio
 import os
 import sys
 
+import xbmc
 import xbmcaddon
 import xbmcgui
-
-import xbmc
 
 ADDON = xbmcaddon.Addon()
 ADDON_ID = ADDON.getAddonInfo("id")

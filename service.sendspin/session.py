@@ -2,12 +2,11 @@ import asyncio
 import os
 
 import logger
+import xbmc
 import xbmcaddon
 import xbmcgui
 from async_utils import run_blocking
 from service import SendspinServiceController
-
-import xbmc
 
 ADDON = xbmcaddon.Addon()
 ADDON_PATH = ADDON.getAddonInfo("path")

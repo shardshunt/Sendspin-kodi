@@ -56,5 +56,8 @@ unfixable = [
   "SIM223", # automatic fix might obscure issue
 ]
 
+[tool.ruff.lint.isort]
+known-third-party = ["xbmc", "xbmcaddon", "xbmcgui", "xbmcplugin", "xbmcvfs"]
+
 [tool.ruff.lint.per-file-ignores]
 "tests/kodi/mock_control_api.py" = ["N802"]
