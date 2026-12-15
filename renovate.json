@@ -4,6 +4,12 @@
   "timezone": "Pacific/Auckland",
   "schedule": ["before 6am on Monday"],
   "prConcurrentLimit": 1,
+  "packageRules": [
+    {
+      "matchDepNames": ["python"],
+      "allowedVersions": "<3.12"
+    }
+  ],
   "customManagers": [
     {
       "customType": "regex",
