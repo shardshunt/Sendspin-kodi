@@ -35,7 +35,7 @@ FetchContent_Declare(
     sendspin_cpp
     GIT_REPOSITORY https://github.com/Sendspin/sendspin-cpp.git
     # renovate: datasource=github-releases depName=Sendspin/sendspin-cpp
-    GIT_TAG v0.9.5
+    GIT_TAG v0.10.0
     GIT_SHALLOW FALSE
 )
 FetchContent_MakeAvailable(sendspin_cpp)
