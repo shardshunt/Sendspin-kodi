@@ -40,34 +40,6 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(sendspin_cpp)
 
-# Music Assistant 2.10.1 / aiosendspin 9.1.1 omits psk_category from the
-# Noise handshake message. Apply the compatibility patch to the fetched tree.
-function(apply_sendspin_compat_patch patch_file source_file marker)
-    if(EXISTS "${patch_file}")
-        file(READ "${source_file}" source_text)
-        string(FIND "${source_text}" "${marker}" marker_position)
-        if(marker_position EQUAL -1)
-            execute_process(
-                COMMAND git apply "${patch_file}"
-                WORKING_DIRECTORY "${sendspin_cpp_SOURCE_DIR}"
-                RESULT_VARIABLE patch_result
-                OUTPUT_VARIABLE patch_output
-                ERROR_VARIABLE patch_error
-            )
-            if(NOT patch_result EQUAL 0)
-                message(FATAL_ERROR
-                    "Could not apply sendspin-cpp compatibility patch:\n"
-                    "${patch_output}\n${patch_error}")
-            endif()
-        endif()
-    endif()
-endfunction()
-
-apply_sendspin_compat_patch(
-    "${CMAKE_CURRENT_SOURCE_DIR}/patches/sendspin-cpp-legacy-psk-category.patch"
-    "${sendspin_cpp_SOURCE_DIR}/src/noise_handshake.cpp"
-    "SENDSPIN_KODI_LEGACY_CATEGORY_COMPAT")
-
 # Music Assistant 2.10.1 / aiosendspin 9.1.1 uses the pre-v0.9 client message
 # shapes. Keep these compatibility rewrites local to the fetched dependency.
 set(SENDSPIN_PROTOCOL_SOURCE "${sendspin_cpp_SOURCE_DIR}/src/protocol.cpp")

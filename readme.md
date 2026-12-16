@@ -17,6 +17,7 @@ This addon was developed with the assistance of AI.
 - Kodi with support for Python 3 add-ons.
 - A Linux-based Kodi device with ALSA audio.
 - A Sendspin server, such as Music Assistant.
+- Music Assistant users need version 2.10.7 or later.
 - Kodi and the server on the same local network for automatic discovery.
 
 The add-on includes native backends for `x86_64`, `i386`, `aarch64`, and `armv7` devices. The `i386` backend is cross-compiled, but has not yet been validated on a 32-bit Kodi device.
