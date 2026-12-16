@@ -56,10 +56,11 @@ Open the Sendspin add-on settings in Kodi. Most users only need to change these 
 
 - **Sendspin player name** — the name shown by your server. The default is `Kodi`.
 - **Fallback audio device ID or ALSA name** — used when Kodi's current audio device cannot be identified.
+- **Enable multi-instance guard** — prevent duplicate add-on service instances. The default is `true`.
 - **Activate visualisation window** — show Kodi's music visualization screen during playback.
 - **Stop when dummy playback stops** — stop Sendspin playback if Kodi's player stops.
 
-The **Connection** settings and the backend path and audio device override in **Client** are advanced options. Leave them unchanged unless you need to customize a local control API or audio device.
+The **Connection** settings and the backend path and audio device override in **Client** are advanced options. Leave them unchanged unless you need to customize the local control API or audio device. The proxy port and control URL must match when changing the local control API.
 
 ## Troubleshooting
 
@@ -128,6 +129,8 @@ scripts/full_test_suite.sh
 
 The suite runs Python unit tests, repository-wide pre-commit checks, Kodi API scenarios, and x86_64/i386 backend checks in Ubuntu and Fedora containers. It requires Python 3.11, `uv`, Podman, and network access for container images and distro packages. Use `scripts/full_test_suite.sh --help` for details.
 
+For staged runtime changes, the commit hook reduces the container work to Kodi API scenarios and an x86_64 native backend smoke test in Ubuntu. Native source or build-system changes rebuild the affected backend matrix, while the default full suite remains both architectures across Ubuntu and Fedora. Pull requests also run a dedicated Native backend CI workflow that checks style, unit tests, and builds the complete architecture matrix.
+
 Hardware-dependent playback is not part of the commit hook. To test real audio handoff, run the native Kodi harness on a device with ALSA hardware and a Sendspin server:
 
 ```bash
@@ -180,6 +183,8 @@ python scripts/release.py --package
 ```
 
 The release workflow creates a draft with the ZIP attached. Choose `latest` or `pre-release`, review the generated notes (or supply custom notes), then publish the draft in GitHub. The tag is derived from the add-on version (`v<version>`).
+
+Renovate checks dependency updates on a weekly schedule and includes pinned `sendspin-cpp` releases, Python packages, GitHub Actions, and Python versions. Python is intentionally restricted to 3.11 because Kodi on supported devices requires that runtime line.
 
 For local release preparation:
 
