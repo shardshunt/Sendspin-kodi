@@ -497,8 +497,8 @@ else
       rm -f -- "$log_file" "$status_file"
 
       (
+        trap 'exit_code=$?; trap - 0; printf "%s\n" "$exit_code" > "$status_file"; exit "$exit_code"' 0
         compile_architecture "$arch" "$JOBS_PER_ARCH" "$CLEAN" "$FLAT" "$BUILD_TYPE" > "$log_file" 2>&1
-        echo $? > "$status_file"
       ) &
       pid=$!
       PIDS="$PIDS $pid"

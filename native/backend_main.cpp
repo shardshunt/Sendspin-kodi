@@ -19,8 +19,10 @@
 #include <filesystem>
 #include <limits>
 #include <optional>
+#include <span>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <thread>
 
 namespace {
@@ -142,27 +144,16 @@ struct KodiPlayerListener final : sendspin::PlayerRoleListener {
     KodiPlayerListener(sendspin::PortAudioSink& audio_sink, sendspin::PlayerRole& player_role)
         : sink(audio_sink), player(player_role) {}
 
-    size_t on_audio_write(uint8_t* data, size_t length, uint32_t timeout_ms) override {
+    size_t on_audio_output(std::span<const uint8_t> pcm, const sendspin::AudioFormat& format,
+                           uint32_t timeout_ms) override {
         if (this->released.load(std::memory_order_acquire)) {
-            return length;
+            return pcm.size();
         }
-        return sink.write(data, length, timeout_ms);
+        return sink.write(pcm, format, timeout_ms);
     }
 
     void on_stream_start() override {
         this->stream_active = true;
-        const auto& parameters = player.get_current_stream_params();
-        if (!parameters.is_complete()) {
-            std::fprintf(stderr, "Sendspin stream started without complete audio parameters\n");
-            return;
-        }
-        if (this->released.load(std::memory_order_acquire)) {
-            return;
-        }
-        if (!sink.configure(*parameters.sample_rate, *parameters.channels, *parameters.bit_depth)) {
-            std::fprintf(stderr, "Could not configure the host audio output\n");
-            return;
-        }
         sink.set_volume(player.get_volume());
         sink.set_muted(player.get_muted());
     }
@@ -187,15 +178,6 @@ struct KodiPlayerListener final : sendspin::PlayerRoleListener {
     }
 
     bool acquire_audio() {
-        if (!this->stream_active) {
-            this->released.store(false, std::memory_order_release);
-            return true;
-        }
-        const auto& parameters = player.get_current_stream_params();
-        if (!parameters.is_complete() ||
-            !sink.configure(*parameters.sample_rate, *parameters.channels, *parameters.bit_depth)) {
-            return false;
-        }
         sink.set_volume(player.get_volume());
         sink.set_muted(player.get_muted());
         this->released.store(false, std::memory_order_release);
@@ -235,12 +217,7 @@ struct KodiMetadataListener final : sendspin::MetadataRoleListener {
 };
 
 struct KodiClientListener final : sendspin::SendspinClientListener {
-    void on_trust_changed(sendspin::ConnectionTrust trust) override {
-        std::fprintf(stderr, "Sendspin server trust: %s\n",
-                     trust == sendspin::ConnectionTrust::USER ? "paired" : "unpaired");
-    }
-
-    void on_pairing_succeeded(const std::string&) override {
+    void on_paired(std::string_view) override {
         std::fprintf(stderr, "Sendspin pairing completed\n");
     }
 };
