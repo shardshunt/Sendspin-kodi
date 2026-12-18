@@ -23,5 +23,10 @@ jobs:
       - name: Look for dependency updates
         env:
           GITHUB_COM_TOKEN: ${{ github.token }}
-          LOG_LEVEL: debug
-        run: npx --yes renovate@45.41.3 --platform=local --dry-run=lookup --schedule='["at any time"]'
+        run: |
+          log_file="$RUNNER_TEMP/renovate.log"
+          if ! LOG_FORMAT=json LOG_LEVEL=debug npx --yes renovate@45.41.3 --platform=local --dry-run=lookup --schedule='["at any time"]' >"$log_file" 2>&1; then
+            cat "$log_file"
+            exit 1
+          fi
+          python3 scripts/summarize_renovate.py "$log_file" "$GITHUB_STEP_SUMMARY"
