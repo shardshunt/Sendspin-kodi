@@ -24,22 +24,23 @@ The add-on includes native backends for `x86_64`, `i386`, `aarch64`, and `armv7`
 
 ## Install
 
-1. Download `service.sendspin.zip` from the [latest stable release](https://github.com/shardshunt/Sendspin-kodi/releases/latest). Avoid a release marked **Pre-release** unless you want to try an unreleased version.
-2. In Kodi, open **Add-ons** and choose **Install from zip file**.
-3. Select the downloaded ZIP. If Kodi asks, allow installation from unknown sources.
-4. Open the add-on settings to configure the connection and playback options below.
+### Recommended: install from the Sendspin Kodi Repository
 
-The service starts automatically when Kodi starts. Once connected, select the Kodi player from your Sendspin server to begin playback.
-
-### Automatic updates from the Kodi repository
-
-To receive future updates through Kodi's add-on updater, install the Sendspin Kodi repository once:
+Install the repository once to receive future add-on updates through Kodi:
 
 1. Download [repository.sendspin.zip](https://shardshunt.github.io/Sendspin-kodi/repository.sendspin.zip).
-2. In Kodi, choose **Add-ons → Install from zip file** and select the downloaded ZIP.
-3. Open **Install from repository → Sendspin Kodi Repository → Music add-ons** and install **Sendspin Audio Service**.
+2. In Kodi, open **Add-ons → Install from zip file** and select the downloaded ZIP. If Kodi asks, allow installation from unknown sources.
+3. Open **Install from repository → Sendspin Kodi Repository → Music add-ons**.
+4. Select **Sendspin Audio Service** and choose **Install**.
+5. Open the add-on settings to configure the connection and playback options below.
 
-Kodi will then check this repository for updates. The repository catalog is published to GitHub Pages when a GitHub Release is published. To initialize it, enable GitHub Pages with **Settings → Pages → Build and deployment → Source: GitHub Actions**, then run **Actions → Publish Kodi Repository → Run workflow** once. Later releases publish automatically. Allow a few minutes for deployment before downloading the repository ZIP.
+Kodi will check the repository for updates automatically. The repository catalog is published to GitHub Pages when a GitHub Release is published.
+
+### Alternative: install directly from a release ZIP
+
+To install without the repository, download `service.sendspin.zip` from the [latest stable release](https://github.com/shardshunt/Sendspin-kodi/releases/latest) and choose **Add-ons → Install from zip file** in Kodi. Avoid a release marked **Pre-release** unless you want to try an unreleased version. Direct installation does not set up the Kodi repository for future updates.
+
+The service starts automatically when Kodi starts. Once connected, select the Kodi player from your Sendspin server to begin playback.
 
 ## Connect to your Sendspin server
 
