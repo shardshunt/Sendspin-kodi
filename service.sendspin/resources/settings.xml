@@ -6,22 +6,22 @@
 
     <category label="Playback">
         <setting id="delay_ms" type="number" label="Static playback delay (ms)" default="0" low="0" high="5000" step="50" />
-        <setting id="volume_scale" type="text" label="Kodi to Sendspin volume scale" default="0.3" />
+        <setting id="volume_scale" type="text" label="Kodi to Sendspin volume scale" default="1.0" />
     </category>
 
     <category label="Connection">
         <setting id="server_url" type="text" label="Sendspin server WebSocket URL (optional)" default="" advanced="true" />
-        <setting id="proxy_port" type="number" label="Local proxy port" default="59999" advanced="true" />
-        <setting id="control_url" type="text" label="Local control API URL" default="http://127.0.0.1:59999" advanced="true" />
+        <setting id="proxy_port" type="number" label="HTTP control API port" default="59999" advanced="true" />
+        <setting id="control_url" type="text" label="HTTP control API URL override" default="" advanced="true" />
     </category>
 
     <category label="Client">
         <setting id="backend_path" type="text" label="Native backend executable path" default="" advanced="true" />
         <setting id="player_name" type="text" label="Sendspin player name" default="Kodi" />
-        <setting id="audio_device_override" type="text" label="Audio device override (e.g. hw:1,10; leave empty to auto-detect)" default="" advanced="true" />
-        <setting id="fallback_audio_device" type="text" label="Fallback audio device ID or ALSA name" default="8" />
+        <setting id="audio_device_override" type="text" label="Audio device override (e.g. hw:1,0; leave empty to auto-detect)" default="" advanced="true" />
+        <setting id="fallback_audio_device" type="text" label="Fallback audio device index or ALSA name" default="0" />
         <setting id="instance_guard_enabled" type="bool" label="Enable multi-instance guard" default="true" />
         <setting id="activate_visualisation_enabled" type="bool" label="Activate visualisation window" default="true" />
-        <setting id="require_dummy_playback" type="bool" label="Stop when dummy playback stops" default="true" />
+        <setting id="require_dummy_playback" type="bool" label="Require Kodi helper playback" default="true" />
     </category>
 </settings>

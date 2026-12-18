@@ -609,7 +609,7 @@ class TestNativeBackendSupervisor(unittest.TestCase):
         self.assertEqual(mock_popen.call_args.kwargs["env"]["SENDSPIN_AUDIO_DEVICE"], "hw:1,10")
         self.assertIn("--server", command)
         self.assertIn("ws://sendspin.example:8927/sendspin", command)
-        client.set_volume.assert_called_once_with(24, True)
+        client.set_volume.assert_called_once_with(80, True)
         client.set_delay.assert_called_once_with(250)
         mock_thread.return_value.start.assert_called_once_with()
 
