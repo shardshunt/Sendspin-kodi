@@ -4,6 +4,11 @@ on:
   release:
     types: [published]
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Published release tag to package (for example v2026.12.1)"
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -21,16 +26,21 @@ jobs:
       - name: Check out release source
         uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.release.tag_name || github.ref }}
+          ref: ${{ github.event.release.tag_name || inputs.release_tag }}
+      - name: Download the release ZIP with compiled native backends
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
+        run: gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --pattern service.sendspin.zip --dir build/release
       - name: Build Kodi repository catalog and add-on archives
-        run: python3 scripts/build_kodi_repository.py
+        run: python3 scripts/build_kodi_repository.py --service-zip build/release/service.sendspin.zip
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: build/kodi-repository
 
   deploy:
-    if: github.event_name == 'release' || github.ref == 'refs/heads/main'
+    if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
