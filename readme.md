@@ -1,5 +1,9 @@
 # Sendspin Audio Service for Kodi
 
+[![Latest release](https://img.shields.io/github/v/release/shardshunt/Sendspin-kodi?label=latest%20release)](https://github.com/shardshunt/Sendspin-kodi/releases/latest)
+[![Release downloads](https://img.shields.io/github/downloads/shardshunt/Sendspin-kodi/total?label=downloads)](https://github.com/shardshunt/Sendspin-kodi/releases)
+[![GitHub stars](https://img.shields.io/github/stars/shardshunt/Sendspin-kodi?style=social)](https://github.com/shardshunt/Sendspin-kodi/stargazers)
+
 `service.sendspin` lets a Linux-based Kodi device play audio from a Sendspin server as a synchronized player.
 
 This addon was developed with the assistance of AI.
