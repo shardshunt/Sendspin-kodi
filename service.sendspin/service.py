@@ -219,7 +219,7 @@ class SendspinServiceController:
         return self.control.get_state() is None
 
     def _get_volume_scale(self, addon) -> float:
-        fallback = 0.3
+        fallback = 1.0
         setting = addon.getSetting("volume_scale") or str(fallback)
         try:
             scale = float(setting)

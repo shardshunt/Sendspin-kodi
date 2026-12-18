@@ -1,8 +1,6 @@
 # Sendspin Audio Service for Kodi
 
-`service.sendspin` lets a Linux-based Kodi device, including LibreELEC, play audio from a Sendspin server and appear as a synchronized player. The add-on starts automatically with Kodi and handles audio handoff between Kodi and Sendspin.
-
-> **Alpha software:** This add-on is experimental and may contain bugs or be unstable.
+`service.sendspin` lets a Linux-based Kodi device, including LibreELEC, play audio from a Sendspin server and appear as a synchronized player.
 
 This addon was developed with the assistance of AI.
 
@@ -34,7 +32,7 @@ Install the repository once to receive future add-on updates through Kodi:
 4. Select **Sendspin Audio Service** and choose **Install**.
 5. Open the add-on settings to configure the connection and playback options below.
 
-Kodi will check the repository for updates automatically. The repository catalog is published to GitHub Pages when a GitHub Release is published.
+Kodi will check the repository for updates automatically. The repository catalog is published to GitHub Pages for stable GitHub Releases, including a pre-release that is later promoted to stable.
 
 ### Alternative: install directly from a release ZIP
 
@@ -42,36 +40,30 @@ To install without the repository, download `service.sendspin.zip` from the [lat
 
 The service starts automatically when Kodi starts. Once connected, select the Kodi player from your Sendspin server to begin playback.
 
-## Connect to your Sendspin server
-
-By default, the add-on advertises itself on the local network so a compatible server can discover it. Keep **Sendspin server WebSocket URL (optional)** blank to use discovery.
-
-If discovery is unavailable, enter the server's WebSocket URL in that setting, for example:
-
-```text
-ws://192.168.0.10:8927/sendspin
-```
-
-Replace the address with the one for your Sendspin server.
-
 ## Settings
 
-Open the Sendspin add-on settings in Kodi. Most users only need to change these settings:
+Open **Add-ons → My add-ons → Music add-ons → Sendspin Audio Service → Configure** to view these settings. The defaults work for a typical Kodi and ALSA setup; most users can leave them unchanged.
 
 ### Playback
 
-- **Static playback delay (ms)** — timing adjustment for synchronization, such as compensating for audio processing in an AVR. The default is `0`.
-- **Kodi to Sendspin volume scale** — how Kodi's volume maps to Sendspin volume. The default is `0.3`.
+- **Static playback delay (ms)** — adds a fixed delay to Sendspin playback to compensate for audio processing latency, such as an AVR. Range: `0`–`5000` ms, in `50` ms steps. Default: `0`.
+- **Kodi to Sendspin volume scale** — multiplier used when mapping volume between Kodi and Sendspin. `1.0` keeps the levels 1:1; adjust only if you want Kodi's volume control to scale Sendspin volume. Default: `1.0`.
+
+### Connection
+
+- **Sendspin server WebSocket URL (optional)** — leave blank to use network discovery; enter a URL such as `ws://192.168.0.10:8927/sendspin` to connect directly to a server. Default: blank.
+- **HTTP control API port** *(advanced)* — port used to construct the fallback HTTP control API URL when the URL override is blank. Default: `59999`.
+- **HTTP control API URL override** *(advanced)* — optional URL for an HTTP control API. The add-on normally talks to its native backend over a private Unix socket, so leave this blank unless you have a separate HTTP API endpoint. Default: blank.
 
 ### Client
 
-- **Sendspin player name** — the name shown by your server. The default is `Kodi`.
-- **Fallback audio device ID or ALSA name** — used when Kodi's current audio device cannot be identified.
-- **Enable multi-instance guard** — prevent duplicate add-on service instances. The default is `true`.
-- **Activate visualisation window** — show Kodi's music visualization screen during playback.
-- **Stop when dummy playback stops** — stop Sendspin playback if Kodi's player stops.
-
-The **Connection** settings and the backend path and audio device override in **Client** are advanced options. Leave them unchanged unless you need to customize the local control API or audio device. The proxy port and control URL must match when changing the local control API.
+- **Native backend executable path** *(advanced)* — optional path to a backend executable. Leave blank to use the backend bundled with the add-on for the detected architecture. Default: blank.
+- **Sendspin player name** — name advertised to the Sendspin server. Default: `Kodi`.
+- **Audio device override (e.g. `hw:1,0`; leave empty to auto-detect)** *(advanced)* — explicit ALSA device for Sendspin playback. Leave blank to detect the device Kodi is using. Default: blank.
+- **Fallback audio device index or ALSA name** — used only when Kodi's output cannot be mapped to an ALSA device. Numeric values select a zero-based index in the detected ALSA playback-device list; an ALSA name such as `hw:1,0` can be used to pin a device. Default: `0` (the first detected playback device), not a device-specific card number.
+- **Enable multi-instance guard** — prevents duplicate service instances if Kodi starts the add-on more than once. Default: enabled.
+- **Activate visualisation window** — opens Kodi's music visualisation during playback. Default: enabled.
+- **Require Kodi helper playback** — keeps Kodi's silent helper track active alongside Sendspin. If Kodi stops it while Sendspin is paused, the add-on releases the audio device; during active Sendspin playback it attempts to restart the helper track. Disable this only if you want Sendspin audio to continue without Kodi's helper player. Default: enabled.
 
 ## Troubleshooting
 
