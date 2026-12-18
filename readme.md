@@ -149,7 +149,7 @@ To avoid Kodi and ALSA device locking conflicts, the service coordinates playbac
 
 - **Pause:** Return the audio device to Kodi and pause the silent Kodi track.
 - **Stop or idle:** After a 2.5-second grace period, return the audio device to Kodi and stop the silent track.
-- **Play or resume:** Switch Kodi to a silent alternate output, wait 1.5 seconds for Kodi's audio engine to release the hardware, acquire the device for Sendspin, then wait 0.5 seconds and reset the stream so the server sends fresh audio headers. Track metadata is updated in Kodi without restarting playback.
+- **Play or resume:** Switch Kodi to a silent alternate output, wait for Kodi's audio engine to release the hardware, then acquire the device for Sendspin. The current Sendspin stream continues without a forced pause/resume reset. Track metadata is updated in Kodi without restarting playback.
 
 #### Local control API
 
