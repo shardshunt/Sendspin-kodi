@@ -31,6 +31,16 @@ The add-on includes native backends for `x86_64`, `i386`, `aarch64`, and `armv7`
 
 The service starts automatically when Kodi starts. Once connected, select the Kodi player from your Sendspin server to begin playback.
 
+### Automatic updates from the Kodi repository
+
+To receive future updates through Kodi's add-on updater, install the Sendspin Kodi repository once:
+
+1. Download [repository.sendspin.zip](https://shardshunt.github.io/Sendspin-kodi/repository.sendspin.zip).
+2. In Kodi, choose **Add-ons → Install from zip file** and select the downloaded ZIP.
+3. Open **Install from repository → Sendspin Kodi Repository → Music add-ons** and install **Sendspin Audio Service**.
+
+Kodi will then check this repository for updates. The repository catalog is published to GitHub Pages when a GitHub Release is published. To initialize it, enable GitHub Pages with **Settings → Pages → Build and deployment → Source: GitHub Actions**, then run **Actions → Publish Kodi Repository → Run workflow** once. Later releases publish automatically. Allow a few minutes for deployment before downloading the repository ZIP.
+
 ## Connect to your Sendspin server
 
 By default, the add-on advertises itself on the local network so a compatible server can discover it. Keep **Sendspin server WebSocket URL (optional)** blank to use discovery.
