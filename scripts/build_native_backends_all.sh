@@ -8,7 +8,7 @@ MANIFEST="$ROOT_DIR/build/native-backend-matrix.json"
 CONTAINER_MODE=1
 CONTAINER_ENGINE="${CONTAINER_ENGINE:-}"
 CONTAINERFILE="${ROOT_DIR}/Containerfile.native-build-ubuntu"
-IMAGE_NAME="localhost/sendspin-kodi-native-builder:ubuntu2204"
+IMAGE_NAME="localhost/sendspin-kodi-native-builder:ubuntu2604"
 BUILD_IMAGE=1
 CLEAN=1
 BUILD_TYPE="${CMAKE_BUILD_TYPE:-Release}"
@@ -45,7 +45,7 @@ Options:
       --engine ENGINE        Container engine: podman or docker (default: auto-detect).
   -f, --file, --containerfile FILE
                              Path to Containerfile (default: Containerfile.native-build-ubuntu).
-  -t, --tag, --image TAG     Container image tag (default: localhost/sendspin-kodi-native-builder:ubuntu2204).
+  -t, --tag, --image TAG     Container image tag (default: localhost/sendspin-kodi-native-builder:ubuntu2604).
       --no-image-build       Skip building the container image before running.
       --clean                Clean build directory before each build (default).
       --no-clean             Preserve build directory across builds (faster rebuilds).
