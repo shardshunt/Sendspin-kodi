@@ -2,12 +2,13 @@ FROM ubuntu:26.04
 
 ENV DEBIAN_FRONTEND=noninteractive
 
-RUN echo "deb [arch=amd64,i386] http://archive.ubuntu.com/ubuntu/ jammy main restricted universe multiverse\n\
-deb [arch=amd64,i386] http://archive.ubuntu.com/ubuntu/ jammy-updates main restricted universe multiverse\n\
-deb [arch=amd64,i386] http://security.ubuntu.com/ubuntu/ jammy-security main restricted universe multiverse\n\
-deb [arch=arm64,armhf] http://ports.ubuntu.com/ubuntu-ports/ jammy main restricted universe multiverse\n\
-deb [arch=arm64,armhf] http://ports.ubuntu.com/ubuntu-ports/ jammy-updates main restricted universe multiverse\n\
-deb [arch=arm64,armhf] http://ports.ubuntu.com/ubuntu-ports/ jammy-security main restricted universe multiverse" > /etc/apt/sources.list \
+RUN rm -f /etc/apt/sources.list.d/ubuntu.sources \
+    && echo "deb [arch=amd64,i386] http://archive.ubuntu.com/ubuntu/ resolute main restricted universe multiverse\n\
+deb [arch=amd64,i386] http://archive.ubuntu.com/ubuntu/ resolute-updates main restricted universe multiverse\n\
+deb [arch=amd64,i386] http://security.ubuntu.com/ubuntu/ resolute-security main restricted universe multiverse\n\
+deb [arch=arm64,armhf] http://ports.ubuntu.com/ubuntu-ports/ resolute main restricted universe multiverse\n\
+deb [arch=arm64,armhf] http://ports.ubuntu.com/ubuntu-ports/ resolute-updates main restricted universe multiverse\n\
+deb [arch=arm64,armhf] http://ports.ubuntu.com/ubuntu-ports/ resolute-security main restricted universe multiverse" > /etc/apt/sources.list \
     && dpkg --add-architecture arm64 \
     && dpkg --add-architecture armhf \
     && dpkg --add-architecture i386 \
