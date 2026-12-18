@@ -6,6 +6,7 @@ on:
 
 permissions:
   contents: read
+  issues: write
 
 jobs:
   lookup:
@@ -29,4 +30,46 @@ jobs:
             cat "$log_file"
             exit 1
           fi
-          python3 scripts/summarize_renovate.py "$log_file" "$GITHUB_STEP_SUMMARY"
+          python3 scripts/summarize_renovate.py "$log_file" "$GITHUB_STEP_SUMMARY" "$RUNNER_TEMP/renovate-report.md"
+
+      - name: Post recommendations on the pull request
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        env:
+          RENOVATE_REPORT_PATH: ${{ runner.temp }}/renovate-report.md
+        with:
+          script: |
+            const fs = require('fs');
+            const marker = '<!-- renovate-recommendations -->';
+            const body = `${marker}\n${fs.readFileSync(process.env.RENOVATE_REPORT_PATH, 'utf8')}`;
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+
+            try {
+              const { data: comments } = await github.rest.issues.listComments({
+                owner,
+                repo,
+                issue_number,
+                per_page: 100,
+              });
+              const existing = comments.find(
+                (comment) => comment.user?.type === 'Bot' && comment.body?.includes(marker),
+              );
+
+              if (existing) {
+                await github.rest.issues.updateComment({
+                  owner,
+                  repo,
+                  comment_id: existing.id,
+                  body,
+                });
+              } else {
+                await github.rest.issues.createComment({ owner, repo, issue_number, body });
+              }
+            } catch (error) {
+              if (error.status === 403 || error.status === 404) {
+                core.warning('Cannot post the Renovate recommendations comment with this PR token; see the Actions summary.');
+              } else {
+                throw error;
+              }
+            }

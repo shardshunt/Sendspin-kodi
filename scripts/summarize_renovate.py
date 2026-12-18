@@ -7,7 +7,7 @@ from pathlib import Path
 
 
 def main() -> None:
-    log_file, summary_file = map(Path, sys.argv[1:])
+    log_file, summary_file, report_file = map(Path, sys.argv[1:])
     report = None
 
     for line in log_file.read_text().splitlines():
@@ -36,7 +36,7 @@ def main() -> None:
                         )
                     )
 
-    lines = ["## Renovate dependency lookup", ""]
+    lines = ["## Renovate recommendations", ""]
     if updates:
         lines.extend(
             [
@@ -47,7 +47,12 @@ def main() -> None:
             ]
         )
         lines.extend(
-            f"| {name} | {current} | {suggested} | {kind} | `{package_file}` |"
+            "| "
+            + " | ".join(
+                str(value).replace("|", "\\|").replace("\n", " ")
+                for value in (name, current, suggested, kind, package_file)
+            )
+            + " |"
             for name, current, suggested, package_file, kind in updates
         )
         print(
@@ -57,8 +62,10 @@ def main() -> None:
     else:
         lines.append("No available dependency updates found.")
 
+    report_text = "\n".join(lines) + "\n"
     with summary_file.open("a") as summary:
-        summary.write("\n".join(lines) + "\n")
+        summary.write(report_text)
+    report_file.write_text(report_text)
 
 
 if __name__ == "__main__":
