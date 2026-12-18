@@ -37,7 +37,12 @@ def archive_addon(addon_id: str, version: str, service_zip: Path | None = None) 
         return
     with zipfile.ZipFile(archive_path, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
         for path in sorted(source.rglob("*")):
-            if path.is_file() and "__pycache__" not in path.parts and path.suffix not in {".pyc", ".pyo"}:
+            if (
+                path.is_file()
+                and "__pycache__" not in path.parts
+                and path.suffix not in {".pyc", ".pyo"}
+                and ".sync-conflict-" not in path.name
+            ):
                 archive.write(path, Path(addon_id) / path.relative_to(source))
 
 
