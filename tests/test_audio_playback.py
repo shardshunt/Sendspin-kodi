@@ -435,9 +435,9 @@ class TestAudioReleaseAcquireLifecycle(unittest.IsolatedAsyncioTestCase):
             len(player.stop_calls), 1, "Expected player.stop to be called once (only on full stop, not pause)"
         )
 
-        # 4. Verify pause/play reset behavior (required on local audio acquisition to fetch FLAC headers):
-        self.assertEqual(mock_client.pause.call_count, 2, "Expected pause to be called exactly twice")
-        self.assertEqual(mock_client.play.call_count, 2, "Expected play to be called exactly twice")
+        # 4. Audio acquisition must leave the current Sendspin stream uninterrupted.
+        self.assertEqual(mock_client.pause.call_count, 0, "Audio acquisition must not pause Sendspin")
+        self.assertEqual(mock_client.play.call_count, 0, "Audio acquisition must not restart Sendspin")
 
         print("[TEST HARNESS] All assertions passed successfully!")
 
