@@ -1,0 +1,27 @@
+name: Renovate dependency lookup
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lookup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Look for dependency updates
+        env:
+          GITHUB_COM_TOKEN: ${{ github.token }}
+          LOG_LEVEL: debug
+        run: npx --yes renovate@45.41.3 --platform=local --dry-run=lookup --schedule='["at any time"]'
