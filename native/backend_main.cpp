@@ -247,6 +247,9 @@ std::string state_response(sendspin::SendspinClient& client, sendspin::PlayerRol
     volume["volume"] = player.get_volume();
     volume["muted"] = player.get_muted();
 
+    JsonObject player_state = state["player"].to<JsonObject>();
+    player_state["static_delay_ms"] = player.get_output_delay_ms();
+
     JsonObject connection = state["connection"].to<JsonObject>();
     connection["connected"] = client.is_connected();
 

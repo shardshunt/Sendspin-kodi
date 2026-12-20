@@ -365,6 +365,59 @@ class SendspinServiceController:
             self._last_applied_delay_ms = delay_ms
         return success
 
+    def reconcile_output_delay(self, kodi_delay_ms: float) -> float | None:
+        """Mirror a delay command received from Sendspin into Kodi's setting."""
+        state = self.control.get_state()
+        player = state.get("player") if isinstance(state, dict) else None
+        if not isinstance(player, dict):
+            return None
+
+        backend_delay = player.get("static_delay_ms", player.get("output_delay_ms"))
+        try:
+            backend_delay_ms = float(backend_delay)
+        except (TypeError, ValueError):
+            return None
+        backend_delay_ms = self._parse_delay_value(str(backend_delay_ms))
+
+        previous_delay_ms = self._last_applied_delay_ms
+        if previous_delay_ms is None:
+            previous_delay_ms = kodi_delay_ms
+            if backend_delay_ms == kodi_delay_ms:
+                self._last_applied_delay_ms = backend_delay_ms
+                return backend_delay_ms
+
+        kodi_changed = kodi_delay_ms != previous_delay_ms
+        backend_changed = backend_delay_ms != previous_delay_ms
+        if backend_changed and not kodi_changed:
+            addon = xbmcaddon.Addon()
+            try:
+                set_integer = getattr(addon, "setSettingInt", None)
+                if callable(set_integer):
+                    saved = set_integer("delay_ms", round(backend_delay_ms))
+                else:
+                    addon.setSetting("delay_ms", str(round(backend_delay_ms)))
+                    saved = True
+                saved_delay_ms = self._parse_delay_value(addon.getSetting("delay_ms"))
+            except Exception as error:
+                self.logger.warning("Could not save Sendspin delay in Kodi settings: %s", error)
+                return None
+            if saved is False:
+                self.logger.warning("Kodi rejected the Sendspin delay setting: %sms", backend_delay_ms)
+                return None
+            if saved_delay_ms != backend_delay_ms:
+                self.logger.warning(
+                    "Kodi delay setting did not update (read back %sms, expected %sms)",
+                    saved_delay_ms,
+                    backend_delay_ms,
+                )
+                return None
+            self._last_applied_delay_ms = backend_delay_ms
+            self.logger.info("Synced Sendspin server delay to Kodi: %sms", backend_delay_ms)
+            return backend_delay_ms
+
+        # If both values changed between polls, the explicit Kodi edit wins.
+        return None
+
     def get_sendspin_audio_status(self) -> dict | None:
         return self.control.audio_status()
 

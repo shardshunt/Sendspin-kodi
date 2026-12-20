@@ -21,6 +21,9 @@ def initial_state():
             "volume": 30,
             "muted": False,
         },
+        "player": {
+            "static_delay_ms": 0,
+        },
         "audio": {
             "released": True,
             "stream_active": False,
@@ -75,6 +78,8 @@ def apply_command(command, payload):
         volume = state_section("volume")
         volume["volume"] = max(0, min(100, int(payload.get("volume", 30))))
         volume["muted"] = bool(payload.get("muted", False))
+    elif command == "set_delay":
+        state_section("player")["static_delay_ms"] = round(float(payload.get("delay_ms", 0)))
     elif command == "seek":
         state_section("playback")["position"] = max(0, int(float(payload.get("position", 0))))
     elif command == "release_audio":

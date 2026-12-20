@@ -472,6 +472,9 @@ async def run_session(controller: SendspinServiceController):
                     )
 
                 current_delay_ms = await run_blocking(controller.get_delay_ms_setting)
+                server_delay_ms = await run_blocking(controller.reconcile_output_delay, current_delay_ms)
+                if server_delay_ms is not None:
+                    current_delay_ms = server_delay_ms
                 if current_delay_ms != controller._last_applied_delay_ms:
                     if controller.set_sendspin_delay(current_delay_ms):
                         log.info("Applied Sendspin delay from Kodi setting: %sms", current_delay_ms)

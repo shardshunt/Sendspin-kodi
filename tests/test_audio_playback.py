@@ -516,6 +516,23 @@ class TestAudioReleaseAcquireLifecycle(unittest.IsolatedAsyncioTestCase):
 
 
 class TestNativeBackendSupervisor(unittest.TestCase):
+    @patch("service.xbmcaddon.Addon")
+    def test_server_delay_updates_legacy_integer_kodi_setting(self, mock_addon_factory):
+        controller = SendspinServiceController()
+        controller.control = MagicMock()
+        controller.control.get_state.return_value = {"player": {"static_delay_ms": 155}}
+        controller._last_applied_delay_ms = 145.0
+
+        setting_values = {"delay_ms": "145"}
+        addon = MagicMock()
+        addon.setSettingInt.side_effect = lambda name, value: setting_values.__setitem__(name, str(value)) or True
+        addon.getSetting.side_effect = lambda name: setting_values.get(name, "")
+        mock_addon_factory.return_value = addon
+
+        self.assertEqual(controller.reconcile_output_delay(145.0), 155.0)
+        addon.setSettingInt.assert_called_once_with("delay_ms", 155)
+        self.assertEqual(controller._last_applied_delay_ms, 155.0)
+
     def test_kodi_pause_waits_for_sendspin_state_and_reports_rejection(self):
         controller = SendspinServiceController()
         controller.control = MagicMock()
