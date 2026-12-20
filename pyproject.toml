@@ -1,6 +1,6 @@
 [project]
 name = "sendspin-kodi"
-version = "2026.12.2"
+version = "2026.12.3"
 description = "Kodi service integration for native Sendspin playback with Kodi player controls."
 readme = "readme.md"
 requires-python = ">=3.11, <3.12"
