@@ -1,0 +1,71 @@
+msgctxt "#32001"
+msgid "Playback"
+msgstr ""
+
+msgctxt "#32002"
+msgid "Static playback delay (ms)"
+msgstr ""
+
+msgctxt "#32003"
+msgid "Kodi to Sendspin volume scale"
+msgstr ""
+
+msgctxt "#32004"
+msgid "Connection"
+msgstr ""
+
+msgctxt "#32005"
+msgid "Sendspin server WebSocket URL (optional)"
+msgstr ""
+
+msgctxt "#32006"
+msgid "HTTP control API port"
+msgstr ""
+
+msgctxt "#32007"
+msgid "HTTP control API URL override"
+msgstr ""
+
+msgctxt "#32008"
+msgid "Client"
+msgstr ""
+
+msgctxt "#32009"
+msgid "Native backend executable path"
+msgstr ""
+
+msgctxt "#32010"
+msgid "Playback"
+msgstr ""
+
+msgctxt "#32011"
+msgid "Advanced connection options"
+msgstr ""
+
+msgctxt "#32012"
+msgid "Client options"
+msgstr ""
+
+msgctxt "#32013"
+msgid "Sendspin player name"
+msgstr ""
+
+msgctxt "#32014"
+msgid "Audio device override (e.g. hw:1,0; leave empty to auto-detect)"
+msgstr ""
+
+msgctxt "#32015"
+msgid "Fallback audio device index or ALSA name"
+msgstr ""
+
+msgctxt "#32016"
+msgid "Enable multi-instance guard"
+msgstr ""
+
+msgctxt "#32017"
+msgid "Activate visualisation window"
+msgstr ""
+
+msgctxt "#32018"
+msgid "Require Kodi helper playback"
+msgstr ""

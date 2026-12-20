@@ -246,12 +246,42 @@ PY
   for _ in $(seq 1 15); do
     if curl_retry "mock GET /test/events" -fsS "$MOCK_URL/test/events" | \
       python3 -c 'import json,sys;events=json.load(sys.stdin)["events"];print("set_delay" in [e["payload"].get("command") for e in events if e["type"]=="control"])' | grep -q True; then
+      break
+    fi
+    sleep 1
+  done
+
+  if ! curl_retry "mock GET /test/events" -fsS "$MOCK_URL/test/events" | \
+    python3 -c 'import json,sys;events=json.load(sys.stdin)["events"];print(any(e["payload"].get("command")=="set_delay" and float(e["payload"].get("delay_ms",-1))==250 for e in events if e["type"]=="control"))' | grep -q True; then
+    echo "Timed out waiting for set_delay after updating delay_ms setting." >&2
+    return 1
+  fi
+
+  # Simulate Music Assistant changing the active backend delay. Kodi should
+  # persist that integer into its own add-on settings through setSettingInt.
+  mock_post "/test/state" '{"track":{"title":"Server Delay Scenario","artist":"Sendspin","album":"Kodi Harness","artwork_url":""},"playback":{"position":18,"duration":240,"speed":1},"volume":{"volume":30,"muted":false},"player":{"static_delay_ms":375},"audio":{"released":false,"stream_active":true}}'
+
+  for _ in $(seq 1 15); do
+    saved_delay="$(python3 - "$RUNTIME_USERDATA_PODMAN_DIR/addon_data/service.sendspin/settings.xml" <<'PY'
+import sys
+import xml.etree.ElementTree as ET
+
+root = ET.parse(sys.argv[1]).getroot()
+for setting in root.findall("setting"):
+    if setting.get("id") == "delay_ms":
+        print((setting.text or "").strip())
+        break
+else:
+    print("")
+PY
+)"
+    if [ "$saved_delay" = "375" ]; then
       return 0
     fi
     sleep 1
   done
 
-  echo "Timed out waiting for set_delay after updating delay_ms setting." >&2
+  echo "Kodi did not persist the server delay to settings.xml (saved '$saved_delay', expected '375')." >&2
   return 1
 }
 

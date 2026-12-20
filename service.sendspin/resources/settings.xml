@@ -1,27 +1,114 @@
-<?xml version="1.0" encoding="utf-8" standalone="yes"?>
-<settings>
-    <category label="32001">
-        <setting type="sep"/>
-    </category>
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<settings version="1">
+    <section id="service.sendspin">
+        <category id="playback" label="32001">
+            <group id="1" label="32010">
+                <setting id="delay_ms" type="integer" label="32002">
+                    <level>0</level>
+                    <default>0</default>
+                    <constraints>
+                        <minimum>0</minimum>
+                        <step>1</step>
+                        <maximum>5000</maximum>
+                    </constraints>
+                    <control type="edit" format="integer">
+                        <heading>32002</heading>
+                    </control>
+                </setting>
+                <setting id="volume_scale" type="string" label="32003">
+                    <level>0</level>
+                    <default>1.0</default>
+                    <control type="edit" format="number">
+                        <heading>32003</heading>
+                    </control>
+                </setting>
+            </group>
+        </category>
 
-    <category label="Playback">
-        <setting id="delay_ms" type="number" label="Static playback delay (ms)" default="0" low="0" high="5000" step="50" />
-        <setting id="volume_scale" type="text" label="Kodi to Sendspin volume scale" default="1.0" />
-    </category>
+        <category id="connection" label="32004">
+            <group id="2" label="32011">
+                <setting id="server_url" type="string" label="32005">
+                    <level>2</level>
+                    <default />
+                    <constraints>
+                        <allowempty>true</allowempty>
+                    </constraints>
+                    <control type="edit" format="string">
+                        <heading>32005</heading>
+                    </control>
+                </setting>
+                <setting id="proxy_port" type="string" label="32006">
+                    <level>2</level>
+                    <default>59999</default>
+                    <control type="edit" format="integer">
+                        <heading>32006</heading>
+                    </control>
+                </setting>
+                <setting id="control_url" type="string" label="32007">
+                    <level>2</level>
+                    <default />
+                    <constraints>
+                        <allowempty>true</allowempty>
+                    </constraints>
+                    <control type="edit" format="string">
+                        <heading>32007</heading>
+                    </control>
+                </setting>
+            </group>
+        </category>
 
-    <category label="Connection">
-        <setting id="server_url" type="text" label="Sendspin server WebSocket URL (optional)" default="" advanced="true" />
-        <setting id="proxy_port" type="number" label="HTTP control API port" default="59999" advanced="true" />
-        <setting id="control_url" type="text" label="HTTP control API URL override" default="" advanced="true" />
-    </category>
-
-    <category label="Client">
-        <setting id="backend_path" type="text" label="Native backend executable path" default="" advanced="true" />
-        <setting id="player_name" type="text" label="Sendspin player name" default="Kodi" />
-        <setting id="audio_device_override" type="text" label="Audio device override (e.g. hw:1,0; leave empty to auto-detect)" default="" advanced="true" />
-        <setting id="fallback_audio_device" type="text" label="Fallback audio device index or ALSA name" default="0" />
-        <setting id="instance_guard_enabled" type="bool" label="Enable multi-instance guard" default="true" />
-        <setting id="activate_visualisation_enabled" type="bool" label="Activate visualisation window" default="true" />
-        <setting id="require_dummy_playback" type="bool" label="Require Kodi helper playback" default="true" />
-    </category>
+        <category id="client" label="32008">
+            <group id="3" label="32012">
+                <setting id="backend_path" type="string" label="32009">
+                    <level>2</level>
+                    <default />
+                    <constraints>
+                        <allowempty>true</allowempty>
+                    </constraints>
+                    <control type="edit" format="string">
+                        <heading>32009</heading>
+                    </control>
+                </setting>
+                <setting id="player_name" type="string" label="32013">
+                    <level>0</level>
+                    <default>Kodi</default>
+                    <control type="edit" format="string">
+                        <heading>32013</heading>
+                    </control>
+                </setting>
+                <setting id="audio_device_override" type="string" label="32014">
+                    <level>2</level>
+                    <default />
+                    <constraints>
+                        <allowempty>true</allowempty>
+                    </constraints>
+                    <control type="edit" format="string">
+                        <heading>32014</heading>
+                    </control>
+                </setting>
+                <setting id="fallback_audio_device" type="string" label="32015">
+                    <level>0</level>
+                    <default>0</default>
+                    <control type="edit" format="string">
+                        <heading>32015</heading>
+                    </control>
+                </setting>
+                <setting id="instance_guard_enabled" type="boolean" label="32016">
+                    <level>2</level>
+                    <default>true</default>
+                    <control type="toggle" />
+                </setting>
+                <setting id="activate_visualisation_enabled" type="boolean" label="32017">
+                    <level>0</level>
+                    <default>true</default>
+                    <control type="toggle" />
+                </setting>
+                <setting id="require_dummy_playback" type="boolean" label="32018">
+                    <level>0</level>
+                    <default>true</default>
+                    <control type="toggle" />
+                </setting>
+            </group>
+        </category>
+    </section>
 </settings>

@@ -381,13 +381,36 @@ class SendspinServiceController:
 
         previous_delay_ms = self._last_applied_delay_ms
         if previous_delay_ms is None:
-            self._last_applied_delay_ms = backend_delay_ms
-            return backend_delay_ms
+            previous_delay_ms = kodi_delay_ms
+            if backend_delay_ms == kodi_delay_ms:
+                self._last_applied_delay_ms = backend_delay_ms
+                return backend_delay_ms
 
         kodi_changed = kodi_delay_ms != previous_delay_ms
         backend_changed = backend_delay_ms != previous_delay_ms
         if backend_changed and not kodi_changed:
-            xbmcaddon.Addon().setSetting("delay_ms", str(backend_delay_ms))
+            addon = xbmcaddon.Addon()
+            try:
+                set_integer = getattr(addon, "setSettingInt", None)
+                if callable(set_integer):
+                    saved = set_integer("delay_ms", round(backend_delay_ms))
+                else:
+                    addon.setSetting("delay_ms", str(round(backend_delay_ms)))
+                    saved = True
+                saved_delay_ms = self._parse_delay_value(addon.getSetting("delay_ms"))
+            except Exception as error:
+                self.logger.warning("Could not save Sendspin delay in Kodi settings: %s", error)
+                return None
+            if saved is False:
+                self.logger.warning("Kodi rejected the Sendspin delay setting: %sms", backend_delay_ms)
+                return None
+            if saved_delay_ms != backend_delay_ms:
+                self.logger.warning(
+                    "Kodi delay setting did not update (read back %sms, expected %sms)",
+                    saved_delay_ms,
+                    backend_delay_ms,
+                )
+                return None
             self._last_applied_delay_ms = backend_delay_ms
             self.logger.info("Synced Sendspin server delay to Kodi: %sms", backend_delay_ms)
             return backend_delay_ms
