@@ -435,9 +435,10 @@ class TestAudioReleaseAcquireLifecycle(unittest.IsolatedAsyncioTestCase):
             len(player.stop_calls), 1, "Expected player.stop to be called once (only on full stop, not pause)"
         )
 
-        # 4. Audio acquisition must leave the current Sendspin stream uninterrupted.
-        self.assertEqual(mock_client.pause.call_count, 0, "Audio acquisition must not pause Sendspin")
-        self.assertEqual(mock_client.play.call_count, 0, "Audio acquisition must not restart Sendspin")
+        # 4. Audio acquisition triggers a pause/play resync so the stream restarts
+        #    with accurate timing after Kodi finishes releasing the audio device.
+        self.assertEqual(mock_client.pause.call_count, 2, "Expected pause to be called once per audio acquisition")
+        self.assertEqual(mock_client.play.call_count, 2, "Expected play to be called once per audio acquisition")
 
         print("[TEST HARNESS] All assertions passed successfully!")
 

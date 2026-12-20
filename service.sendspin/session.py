@@ -147,6 +147,9 @@ async def run_session(controller: SendspinServiceController):
         stop_requested = False
         dummy_playback_was_active = False
         dummy_playback_missing_since = None
+        pending_reset_resume = False
+        reset_retry_count = 0
+        reset_wait_ticks = 0
         connection_seen = False
         connection_lost_since = None
         connection_stale_grace_seconds = 15.0
@@ -175,6 +178,9 @@ async def run_session(controller: SendspinServiceController):
             nonlocal audio_claimed
             nonlocal user_released_audio
             nonlocal paused_ticks
+            nonlocal pending_reset_resume
+            nonlocal reset_retry_count
+            nonlocal reset_wait_ticks
             nonlocal last_seen_sendspin_volume_state
             nonlocal last_seen_metadata
             nonlocal current_duration
@@ -193,6 +199,9 @@ async def run_session(controller: SendspinServiceController):
             audio_claimed = False
             user_released_audio = False
             paused_ticks = 0
+            pending_reset_resume = False
+            reset_retry_count = 0
+            reset_wait_ticks = 0
             last_seen_sendspin_volume_state = None
             last_seen_metadata = None
             current_duration = 0
@@ -222,6 +231,9 @@ async def run_session(controller: SendspinServiceController):
             if await handle_kodi_audio_device_change():
                 audio_claimed = False
                 user_released_audio = False
+                pending_reset_resume = False
+                reset_retry_count = 0
+                reset_wait_ticks = 0
                 last_seen_metadata = None
                 current_duration = 0
                 continue
@@ -245,6 +257,9 @@ async def run_session(controller: SendspinServiceController):
                     await run_blocking(controller.release_sendspin_audio_to_kodi)
                 audio_claimed = False
                 user_released_audio = True
+                pending_reset_resume = False
+                reset_retry_count = 0
+                reset_wait_ticks = 0
                 last_seen_metadata = None
                 paused_ticks = 0
                 try:
@@ -305,6 +320,32 @@ async def run_session(controller: SendspinServiceController):
                     continue
                 log.info("Sendspin backend confirmed stopped playback.")
                 stop_requested = False
+
+            if pending_reset_resume:
+                paused_ticks = 0
+                if audio_state.get("released", False):
+                    log.info("Audio released during handoff resync; canceling resume retry.")
+                    pending_reset_resume = False
+                    reset_retry_count = 0
+                elif not is_playing:
+                    reset_retry_count += 1
+                    if reset_retry_count <= 5:
+                        log.warning(
+                            f"Stream failed to resume after handoff resync (attempt {reset_retry_count}/5). Retrying play..."
+                        )
+                        await run_blocking(controller.send_play)
+                        is_playing = True
+                    else:
+                        log.error("Stream failed to resume after 5 attempts. Giving up.")
+                        pending_reset_resume = False
+                        reset_retry_count = 0
+                else:
+                    if reset_wait_ticks > 0:
+                        reset_wait_ticks -= 1
+                    else:
+                        log.info("Stream successfully resumed after handoff resync.")
+                        pending_reset_resume = False
+                        reset_retry_count = 0
 
             # Sync playback and audio device state
             is_kodi_playing = False
@@ -386,7 +427,15 @@ async def run_session(controller: SendspinServiceController):
 
                         if acquired:
                             audio_claimed = True
-                            log.info("Playback active; continuing the current Sendspin stream.")
+                            await asyncio.sleep(0.2)  # Give the playback backend time to lock the hardware device
+                            log.info("Playback active; resyncing stream after audio handoff...")
+                            controller.suppress_kodi_player_events(3.0)
+                            await run_blocking(controller.send_pause)
+                            await asyncio.sleep(0.2)
+                            await run_blocking(controller.send_play)
+                            pending_reset_resume = True
+                            reset_retry_count = 0
+                            reset_wait_ticks = 1
                         else:
                             log.warning("Failed to acquire Sendspin audio device.")
 
