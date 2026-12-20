@@ -215,6 +215,9 @@ Example response:
     "volume": 42,
     "muted": false
   },
+  "player": {
+    "static_delay_ms": 250
+  },
   "connection": {
     "connected": true
   },
@@ -236,6 +239,7 @@ Fields:
 - `playback.speed`: `0.0` for paused/stopped, `1.0` for normal playback speed.
 - `volume.volume`: current Sendspin volume, integer from `0` to `100`.
 - `volume.muted`: current mute state.
+- `player.static_delay_ms`: active output delay in milliseconds. Includes delay changes received from the Sendspin server.
 - `connection.connected`: whether the daemon currently has an active Sendspin server connection. This is independent of audio release and playback state.
 - `audio.released`: whether the daemon has released the local audio output device.
 - `audio.stream_active`: whether the daemon currently has an active local audio stream. If the daemon has released the audio device (`released: true`), `stream_active` immediately transitions to `true` when a new stream is received from the server (e.g., during play/resume events), which also sets `playback.speed` to `1.0`. This allows the connecting client to detect the incoming stream and invoke `acquire_audio` to reclaim the audio hardware.
