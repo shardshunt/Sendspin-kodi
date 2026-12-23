@@ -19,6 +19,29 @@ def is_setting_enabled(name: str, default: bool = True) -> bool:
     return value.lower() == "true"
 
 
+def get_setting_int(name: str, default: int) -> int:
+    try:
+        return max(0, int(ADDON.getSetting(name)))
+    except (TypeError, ValueError):
+        return default
+
+
+def dummy_pause_timeout_expired(
+    has_track: bool,
+    is_playing: bool,
+    paused_since: float | None,
+    now: float,
+    timeout_seconds: int,
+) -> bool:
+    return (
+        has_track
+        and not is_playing
+        and paused_since is not None
+        and timeout_seconds > 0
+        and now - paused_since >= timeout_seconds
+    )
+
+
 class SendspinKodiPlayer(xbmc.Player):
     def __init__(self, controller: SendspinServiceController, monitor):
         super().__init__()
@@ -166,6 +189,9 @@ async def run_session(controller: SendspinServiceController):
         connection_seen = False
         connection_lost_since = None
         connection_stale_grace_seconds = 15.0
+        dummy_pause_timeout_seconds = get_setting_int("dummy_pause_timeout_minutes", 10) * 60
+        dummy_pause_started_at = None
+        dummy_pause_timeout_handled = False
 
         list_item = xbmcgui.ListItem("Sendspin Active")
         music_tag = list_item.getMusicInfoTag()
@@ -425,6 +451,31 @@ async def run_session(controller: SendspinServiceController):
                 # let the paused-state sync immediately pause the dummy again.
                 await asyncio.sleep(poll_interval_seconds)
                 continue
+
+            if is_playing or not has_track:
+                dummy_pause_started_at = None
+                dummy_pause_timeout_handled = False
+            elif dummy_pause_timeout_seconds > 0 and dummy_pause_started_at is None:
+                dummy_pause_started_at = loop_time
+
+            if not dummy_pause_timeout_handled and dummy_pause_timeout_expired(
+                has_track,
+                is_playing,
+                dummy_pause_started_at,
+                loop_time,
+                dummy_pause_timeout_seconds,
+            ):
+                dummy_pause_timeout_handled = True
+                if is_kodi_playing:
+                    log.info(
+                        "Sendspin has been paused for %s minutes; stopping Kodi dummy playback.",
+                        dummy_pause_timeout_seconds // 60,
+                    )
+                    controller.suppress_kodi_player_events(3.0)
+                    try:
+                        player.stop()
+                    except Exception as e:
+                        log.warning(f"Could not stop Kodi dummy playback after pause timeout: {e}")
 
             if is_kodi_playing:
                 dummy_playback_was_active = True
