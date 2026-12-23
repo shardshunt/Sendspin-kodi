@@ -385,6 +385,7 @@ class TestAudioReleaseAcquireLifecycle(unittest.IsolatedAsyncioTestCase):
         # Mock the KodiManager to prevent real JSONRPC queries in tests
         controller = SendspinServiceController()
         controller.kodi = MagicMock()
+        controller._should_forward_kodi_player_event = MagicMock(return_value=False)
         from unittest.mock import AsyncMock
 
         controller.kodi.cleanup = AsyncMock()

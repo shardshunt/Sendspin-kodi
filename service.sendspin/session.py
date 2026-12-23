@@ -406,6 +406,11 @@ async def run_session(controller: SendspinServiceController):
                         log.info("Kodi dummy disappeared during resume confirmation; treating it as a stop.")
                         monitor.stop_event_triggered = True
                         continue
+            elif is_kodi_playing and last_kodi_pause_state and not is_kodi_paused:
+                if controller._should_forward_kodi_player_event():
+                    # Some Kodi builds do not deliver onPlayBackResumed for the
+                    # helper player. Confirm the unpaused state on the next polls.
+                    pending_kodi_resume_since = loop_time
             else:
                 last_kodi_pause_state = forward_kodi_pause_state_change(
                     controller,
