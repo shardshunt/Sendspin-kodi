@@ -82,3 +82,7 @@ msgstr ""
 msgctxt "#32018"
 msgid "Require Kodi helper playback"
 msgstr ""
+
+msgctxt "#32019"
+msgid "Stop Kodi helper after paused minutes (0 disables)"
+msgstr ""

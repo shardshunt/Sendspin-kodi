@@ -108,6 +108,18 @@
                     <default>true</default>
                     <control type="toggle" />
                 </setting>
+                <setting id="dummy_pause_timeout_minutes" type="integer" label="32019">
+                    <level>0</level>
+                    <default>10</default>
+                    <constraints>
+                        <minimum>0</minimum>
+                        <step>1</step>
+                        <maximum>1440</maximum>
+                    </constraints>
+                    <control type="edit" format="integer">
+                        <heading>32019</heading>
+                    </control>
+                </setting>
             </group>
         </category>
     </section>
