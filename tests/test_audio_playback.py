@@ -359,6 +359,7 @@ class TestAudioReleaseAcquireLifecycle(unittest.IsolatedAsyncioTestCase):
                 self.count = 0
                 self.wake_event_triggered = False
                 self.stop_event_triggered = False
+                self.resume_event_triggered = False
                 self.audio_device_setting_changed = False
 
             def abortRequested(self):
@@ -384,6 +385,7 @@ class TestAudioReleaseAcquireLifecycle(unittest.IsolatedAsyncioTestCase):
         # Mock the KodiManager to prevent real JSONRPC queries in tests
         controller = SendspinServiceController()
         controller.kodi = MagicMock()
+        controller._should_forward_kodi_player_event = MagicMock(return_value=False)
         from unittest.mock import AsyncMock
 
         controller.kodi.cleanup = AsyncMock()
@@ -501,12 +503,22 @@ class TestAudioReleaseAcquireLifecycle(unittest.IsolatedAsyncioTestCase):
     def test_kodi_player_stop_callback_marks_stop_request(self):
         controller = MagicMock()
         controller._should_forward_kodi_player_event.return_value = True
-        monitor = type("MonitorState", (), {"stop_event_triggered": False})()
+        monitor = type("MonitorState", (), {"stop_event_triggered": False, "resume_event_triggered": False})()
 
         player = session.SendspinKodiPlayer(controller, monitor)
         player.onPlayBackStopped()
 
         self.assertIs(monitor.stop_event_triggered, True)
+
+    def test_kodi_player_resume_callback_marks_resume_request(self):
+        controller = MagicMock()
+        controller._should_forward_kodi_player_event.return_value = True
+        monitor = type("MonitorState", (), {"stop_event_triggered": False, "resume_event_triggered": False})()
+
+        player = session.SendspinKodiPlayer(controller, monitor)
+        player.onPlayBackResumed()
+
+        self.assertIs(monitor.resume_event_triggered, True)
 
     def test_dummy_stop_requires_confirmed_disappearance_during_active_sendspin(self):
         self.assertTrue(session.kodi_dummy_stop_confirmed(True, False, True, False, 1.0))
@@ -574,6 +586,17 @@ class TestNativeBackendSupervisor(unittest.TestCase):
         controller.handle_kodi_resume.assert_called_once_with()
 
         self.assertFalse(session.forward_kodi_pause_state_change(controller, False, False, paused))
+
+    def test_kodi_resume_is_not_forwarded_when_stop_is_pending(self):
+        controller = MagicMock()
+
+        paused = session.forward_kodi_pause_state_change(controller, True, True, False)
+        self.assertTrue(paused)
+
+        resumed = session.forward_kodi_pause_state_change(controller, True, False, paused, allow_resume=False)
+
+        self.assertFalse(resumed)
+        controller.handle_kodi_resume.assert_not_called()
 
     def test_architecture_aliases(self):
         self.assertEqual(SendspinServiceController._architecture_name("x86_64"), "x86_64")

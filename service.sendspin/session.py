@@ -29,19 +29,25 @@ class SendspinKodiPlayer(xbmc.Player):
         if self.controller._should_forward_kodi_player_event():
             self.monitor.stop_event_triggered = True
 
+    def onPlayBackResumed(self):  # noqa: N802 - Kodi callback name
+        if self.controller._should_forward_kodi_player_event():
+            self.controller.logger.info("Kodi player resume callback received.")
+            self.monitor.resume_event_triggered = True
+
 
 def forward_kodi_pause_state_change(
     controller: SendspinServiceController,
     is_kodi_playing: bool,
     is_kodi_paused: bool,
     previous_pause_state: bool,
+    allow_resume: bool = True,
 ) -> bool:
     if not is_kodi_playing:
         return False
     if is_kodi_paused != previous_pause_state:
         if is_kodi_paused:
             controller.handle_kodi_pause()
-        else:
+        elif allow_resume:
             controller.handle_kodi_resume()
     return is_kodi_paused
 
@@ -103,6 +109,7 @@ class SendspinMonitor(xbmc.Monitor):
         self.log = log
         self.wake_event_triggered = False
         self.stop_event_triggered = False
+        self.resume_event_triggered = False
         self.audio_device_setting_changed = False
 
     def onNotification(self, sender, method, data):  # noqa: N802 - Kodi callback name
@@ -113,6 +120,10 @@ class SendspinMonitor(xbmc.Monitor):
             if self.controller._should_forward_kodi_player_event():
                 self.log.info("Kodi playback stop notification received.")
                 self.stop_event_triggered = True
+        elif method in {"Player.OnResume", "Player.OnPlayBackResumed"}:
+            if self.controller._should_forward_kodi_player_event():
+                self.log.info("Kodi playback resume notification received.")
+                self.resume_event_triggered = True
 
     def onSettingsChanged(self):  # noqa: N802 - Kodi callback name
         self.audio_device_setting_changed = True
@@ -139,6 +150,8 @@ async def run_session(controller: SendspinServiceController):
         last_seen_kodi_volume_state = None
         last_seen_metadata = None
         last_kodi_pause_state = False
+        pending_kodi_resume_since = None
+        pending_kodi_resume_from_callback = False
         current_duration = 0
         audio_claimed = False
         dummy_playback_unavailable_logged = False
@@ -247,6 +260,8 @@ async def run_session(controller: SendspinServiceController):
 
             if monitor.stop_event_triggered:
                 monitor.stop_event_triggered = False
+                pending_kodi_resume_since = None
+                pending_kodi_resume_from_callback = False
                 stop_requested = True
                 dummy_playback_was_active = False
                 dummy_playback_missing_since = None
@@ -269,6 +284,12 @@ async def run_session(controller: SendspinServiceController):
                 except Exception as e:
                     log.warning(f"Could not stop the dummy Kodi player after manual stop: {e}")
                 continue
+
+            if monitor.resume_event_triggered:
+                monitor.resume_event_triggered = False
+                pending_kodi_resume_since = asyncio.get_running_loop().time()
+                pending_kodi_resume_from_callback = True
+                log.info("Queuing Kodi resume for stop confirmation.")
 
             was_audio_claimed_before = audio_claimed
             loop_time = asyncio.get_running_loop().time()
@@ -355,9 +376,55 @@ async def run_session(controller: SendspinServiceController):
                 except Exception as e:
                     log.warning(f"Could not read playing file: {e}")
             is_kodi_paused = xbmc.getCondVisibility("Player.Paused") if is_kodi_playing else False
-            last_kodi_pause_state = forward_kodi_pause_state_change(
-                controller, is_kodi_playing, is_kodi_paused, last_kodi_pause_state
-            )
+            if pending_kodi_resume_since is not None:
+                if stop_requested:
+                    pending_kodi_resume_since = None
+                    pending_kodi_resume_from_callback = False
+                elif pending_kodi_resume_from_callback:
+                    if loop_time - pending_kodi_resume_since >= 1.0:
+                        pending_kodi_resume_since = None
+                        pending_kodi_resume_from_callback = False
+                        if is_kodi_playing:
+                            log.info("Kodi resume callback confirmed; forwarding to Sendspin.")
+                            controller.handle_kodi_resume()
+                            last_kodi_pause_state = False
+                        else:
+                            log.info("Kodi player stopped during resume confirmation; treating it as a stop.")
+                            monitor.stop_event_triggered = True
+                            continue
+                elif is_kodi_playing and is_kodi_paused:
+                    pending_kodi_resume_since = None
+                    last_kodi_pause_state = True
+                elif loop_time - pending_kodi_resume_since >= 1.0:
+                    pending_kodi_resume_since = None
+                    pending_kodi_resume_from_callback = False
+                    if is_kodi_playing:
+                        log.info("Kodi resume confirmed; forwarding to Sendspin.")
+                        controller.handle_kodi_resume()
+                        last_kodi_pause_state = False
+                    else:
+                        log.info("Kodi dummy disappeared during resume confirmation; treating it as a stop.")
+                        monitor.stop_event_triggered = True
+                        continue
+            elif is_kodi_playing and last_kodi_pause_state and not is_kodi_paused:
+                if controller._should_forward_kodi_player_event():
+                    # Some Kodi builds do not deliver onPlayBackResumed for the
+                    # helper player. Confirm the unpaused state on the next polls.
+                    pending_kodi_resume_since = loop_time
+            else:
+                last_kodi_pause_state = forward_kodi_pause_state_change(
+                    controller,
+                    is_kodi_playing,
+                    is_kodi_paused,
+                    last_kodi_pause_state,
+                    allow_resume=False,
+                )
+
+            if pending_kodi_resume_since is not None:
+                # Sendspin is still paused while we confirm Kodi's resume. Do not
+                # let the paused-state sync immediately pause the dummy again.
+                await asyncio.sleep(poll_interval_seconds)
+                continue
 
             if is_kodi_playing:
                 dummy_playback_was_active = True
