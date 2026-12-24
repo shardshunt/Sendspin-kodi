@@ -86,3 +86,11 @@ msgstr ""
 msgctxt "#32019"
 msgid "Stop Kodi helper after paused minutes (0 disables)"
 msgstr ""
+
+msgctxt "#32020"
+msgid "Refresh lyrics when the Sendspin track changes"
+msgstr ""
+
+msgctxt "#32021"
+msgid "Lyrics script add-on ID (blank disables; must support RunScript)"
+msgstr ""

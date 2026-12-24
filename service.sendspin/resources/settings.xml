@@ -103,6 +103,21 @@
                     <default>true</default>
                     <control type="toggle" />
                 </setting>
+                <setting id="lyrics_refresh_enabled" type="boolean" label="32020">
+                    <level>0</level>
+                    <default>true</default>
+                    <control type="toggle" />
+                </setting>
+                <setting id="lyrics_addon_id" type="string" label="32021">
+                    <level>0</level>
+                    <default>script.cu.lrclyrics</default>
+                    <constraints>
+                        <allowempty>true</allowempty>
+                    </constraints>
+                    <control type="edit" format="string">
+                        <heading>32021</heading>
+                    </control>
+                </setting>
                 <setting id="require_dummy_playback" type="boolean" label="32018">
                     <level>0</level>
                     <default>true</default>

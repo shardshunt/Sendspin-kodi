@@ -43,6 +43,8 @@ Open **Add-ons → My add-ons → Music add-ons → Sendspin Audio Service → C
 
 - **Static playback delay (ms)** — playback timing adjustment. Range `0`–`5000`, in `50` ms steps. Default: `0`. If using music assistant I recommend you use the web interface for this.
 - **Kodi to Sendspin volume scale** — volume multiplier; `1.0` maps levels 1:1. Default: `1.0`. Useful where the sendspin does not align with kodi at the same volume setting.
+- **Refresh lyrics when the Sendspin track changes** — asks the configured lyrics script to look up lyrics after the track title or artist changes. Default: enabled.
+- **Lyrics script add-on ID** — Kodi add-on ID to launch with `RunScript` for each track change. Default: `script.cu.lrclyrics` (CU LRC Lyrics). The add-on must be installed and support `RunScript`; if it is missing, Sendspin skips the lookup. Leave blank to disable it, or enter another compatible lyrics script add-on ID.
 
 ### Connection
 

@@ -1,5 +1,6 @@
 import asyncio
 import os
+import re
 
 import logger
 import xbmc
@@ -24,6 +25,26 @@ def get_setting_int(name: str, default: int) -> int:
         return max(0, int(ADDON.getSetting(name)))
     except (TypeError, ValueError):
         return default
+
+
+def refresh_lyrics(addon_id: str, log) -> bool:
+    """Ask an installed lyrics script to refresh against Kodi's current music tag."""
+    addon_id = addon_id.strip()
+    if not addon_id:
+        return False
+    if not re.fullmatch(r"[A-Za-z0-9._-]+", addon_id):
+        log.warning("Ignoring invalid lyrics add-on ID: %r", addon_id)
+        return False
+    if not xbmc.getCondVisibility(f"System.HasAddon({addon_id})"):
+        log.debug("Lyrics add-on %s is not installed; skipping refresh", addon_id)
+        return False
+    try:
+        xbmc.executebuiltin(f"RunScript({addon_id})")
+        log.info("Requested lyrics refresh from %s", addon_id)
+        return True
+    except Exception as e:
+        log.warning("Could not trigger lyrics add-on %s: %s", addon_id, e)
+        return False
 
 
 def dummy_pause_timeout_expired(
@@ -653,7 +674,8 @@ async def run_session(controller: SendspinServiceController):
                 album = track_info.get("album") or "Unknown Album"
                 artwork_url = track_info.get("artwork_url")
                 metadata = (title, artist, album, artwork_url)
-                title_changed = last_seen_metadata is None or title != last_seen_metadata[0]
+                track_changed = last_seen_metadata is None or (title, artist) != last_seen_metadata[:2]
+                title_changed = track_changed
 
                 if title and metadata != last_seen_metadata:
                     list_item.setLabel(title)
@@ -688,6 +710,10 @@ async def run_session(controller: SendspinServiceController):
                         and (not audio_claimed or is_setting_enabled("require_dummy_playback"))
                     ):
                         await start_playback()
+
+                    if track_changed:
+                        if is_setting_enabled("lyrics_refresh_enabled"):
+                            refresh_lyrics(ADDON.getSetting("lyrics_addon_id"), log)
                     last_seen_metadata = metadata
 
             # Handle seeking and duration sync
