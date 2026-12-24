@@ -664,8 +664,6 @@ async def run_session(controller: SendspinServiceController):
                     tag.setArtist(artist)
                     tag.setAlbum(album)
 
-                    list_item.setInfo("music", {"title": title, "artist": artist, "album": album, "mediatype": "song"})
-
                     log.info(
                         "%s: %s - %s (%s)",
                         "Track changed to" if title_changed else "Track metadata updated",
