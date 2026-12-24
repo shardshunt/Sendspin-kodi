@@ -27,8 +27,8 @@ def get_setting_int(name: str, default: int) -> int:
         return default
 
 
-def refresh_lyrics(addon_id: str, log) -> bool:
-    """Ask an installed lyrics script to refresh against Kodi's current music tag."""
+async def refresh_lyrics(addon_id: str, title: str, artist: str, log) -> bool:
+    """Restart the configured lyrics script against Kodi's current music tag."""
     addon_id = addon_id.strip()
     if not addon_id:
         return False
@@ -39,8 +39,13 @@ def refresh_lyrics(addon_id: str, log) -> bool:
         log.debug("Lyrics add-on %s is not installed; skipping refresh", addon_id)
         return False
     try:
+        # Queue the stop without waiting: waiting for a modal lyrics script to
+        # exit can block Kodi's GUI thread and freeze the whole application.
+        log.info("Requesting stop for lyrics provider %s before refresh", addon_id)
+        xbmc.executebuiltin(f"StopScript({addon_id})")
+        await asyncio.sleep(0.3)
         xbmc.executebuiltin(f"RunScript({addon_id})")
-        log.info("Requested lyrics refresh from %s", addon_id)
+        log.info("Requested lyrics script launch from %s for %s - %s", addon_id, artist, title)
         return True
     except Exception as e:
         log.warning("Could not trigger lyrics add-on %s: %s", addon_id, e)
@@ -713,7 +718,7 @@ async def run_session(controller: SendspinServiceController):
 
                     if track_changed:
                         if is_setting_enabled("lyrics_refresh_enabled"):
-                            refresh_lyrics(ADDON.getSetting("lyrics_addon_id"), log)
+                            await refresh_lyrics(ADDON.getSetting("lyrics_addon_id"), title, artist, log)
                     last_seen_metadata = metadata
 
             # Handle seeking and duration sync
