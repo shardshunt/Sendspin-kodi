@@ -58,6 +58,7 @@ Open **Add-ons → My add-ons → Music add-ons → Sendspin Audio Service → C
 - **Fallback audio device index or ALSA name** — used when automatic device detection cannot identify the output. Default: `0` (first detected ALSA playback device).
 - **Enable multi-instance guard** — prevents duplicate service instances. Default: enabled.
 - **Activate visualisation window** — opens Kodi's music visualisation during playback. Default: enabled.
+- **Skin window to reload for track metadata** — when this Kodi window is active, the add-on briefly switches to Home and back after each track change. This reruns the skin window's `onload` handler, which lets CU LRC Lyrics or another skin-integrated lyric provider look up the new track. Default: `visualisation` (Kodi's window name for `MusicVisualisation.xml`). Set it to another Kodi window ID/name if your skin starts lyrics from a different window, or leave it blank to disable the reload.
 - **Require Kodi helper playback** — keeps Kodi's silent helper track active and releases audio if Kodi stops it while Sendspin is paused. Default: enabled.
 
 ## Troubleshooting

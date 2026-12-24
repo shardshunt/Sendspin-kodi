@@ -103,6 +103,16 @@
                     <default>true</default>
                     <control type="toggle" />
                 </setting>
+                <setting id="lyrics_refresh_window" type="string" label="32020">
+                    <level>0</level>
+                    <default>visualisation</default>
+                    <constraints>
+                        <allowempty>true</allowempty>
+                    </constraints>
+                    <control type="edit" format="string">
+                        <heading>32020</heading>
+                    </control>
+                </setting>
                 <setting id="require_dummy_playback" type="boolean" label="32018">
                     <level>0</level>
                     <default>true</default>

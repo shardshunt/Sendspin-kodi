@@ -86,3 +86,7 @@ msgstr ""
 msgctxt "#32019"
 msgid "Stop Kodi helper after paused minutes (0 disables)"
 msgstr ""
+
+msgctxt "#32020"
+msgid "Skin window to reload for track metadata (empty disables)"
+msgstr ""
