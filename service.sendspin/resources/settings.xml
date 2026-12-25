@@ -103,14 +103,26 @@
                     <default>true</default>
                     <control type="toggle" />
                 </setting>
-                <setting id="lyrics_refresh_window" type="string" label="32020">
+                <setting id="lyrics_refresh_method" type="string" label="32020">
                     <level>0</level>
-                    <default>visualisation</default>
+                    <default>cu_lrc</default>
+                    <constraints>
+                        <options>
+                            <option label="32021">cu_lrc</option>
+                            <option label="32022">reset_player</option>
+                            <option label="32023">none</option>
+                        </options>
+                    </constraints>
+                    <control type="spinner" format="string" />
+                </setting>
+                <setting id="lyrics_addon_id" type="string" label="32024">
+                    <level>0</level>
+                    <default>script.cu.lrclyrics</default>
                     <constraints>
                         <allowempty>true</allowempty>
                     </constraints>
                     <control type="edit" format="string">
-                        <heading>32020</heading>
+                        <heading>32024</heading>
                     </control>
                 </setting>
                 <setting id="require_dummy_playback" type="boolean" label="32018">

@@ -1,5 +1,6 @@
 import asyncio
 import os
+import re
 
 import logger
 import xbmc
@@ -28,12 +29,8 @@ def get_setting_int(name: str, default: int) -> int:
 
 async def refresh_active_lyrics_window() -> str | None:
     """Reload the active skin window so its onload lyric hook sees new metadata."""
-    window = ADDON.getSetting("lyrics_refresh_window").strip()
-    if window.lower() in {"musicvisualisation", "musicvisualization"}:
-        # Kodi calls this window "visualisation" in built-in commands and
-        # Window.IsActive conditions, even though its skin XML is named
-        # MusicVisualisation.xml.
-        window = "visualisation"
+    # Kodi calls MusicVisualisation.xml's window "visualisation" in built-ins.
+    window = "visualisation"
     if not window or not xbmc.getCondVisibility(f"Window.IsActive({window})"):
         return None
 
@@ -44,6 +41,31 @@ async def refresh_active_lyrics_window() -> str | None:
     await asyncio.sleep(0.15)
     xbmc.executebuiltin(f"ActivateWindow({window})", True)
     return window
+
+
+async def refresh_lyrics(addon_id: str, title: str, artist: str, log) -> bool:
+    """Restart the configured lyrics script against Kodi's current music tag."""
+    addon_id = addon_id.strip()
+    if not addon_id:
+        return False
+    if not re.fullmatch(r"[A-Za-z0-9._-]+", addon_id):
+        log.warning("Ignoring invalid lyrics add-on ID: %r", addon_id)
+        return False
+    if not xbmc.getCondVisibility(f"System.HasAddon({addon_id})"):
+        log.debug("Lyrics add-on %s is not installed; skipping refresh", addon_id)
+        return False
+    try:
+        # Queue the stop without waiting: waiting for a modal lyrics script to
+        # exit can block Kodi's GUI thread and freeze the whole application.
+        log.info("Requesting stop for lyrics provider %s before refresh", addon_id)
+        xbmc.executebuiltin(f"StopScript({addon_id})")
+        await asyncio.sleep(0.3)
+        xbmc.executebuiltin(f"RunScript({addon_id})")
+        log.info("Requested lyrics script launch from %s for %s - %s", addon_id, artist, title)
+        return True
+    except Exception as e:
+        log.warning("Could not trigger lyrics add-on %s: %s", addon_id, e)
+        return False
 
 
 def dummy_pause_timeout_expired(
@@ -685,6 +707,7 @@ async def run_session(controller: SendspinServiceController):
                 artwork_url = track_info.get("artwork_url")
                 metadata = (title, artist, album, artwork_url)
                 track_changed = last_seen_metadata is None or (title, artist) != last_seen_metadata[:2]
+                lyrics_method = ADDON.getSetting("lyrics_refresh_method").strip().lower() or "cu_lrc"
 
                 if title and metadata != last_seen_metadata:
                     list_item.setLabel(title)
@@ -709,7 +732,7 @@ async def run_session(controller: SendspinServiceController):
                         list_item.setArt({"thumb": artwork_url})
 
                     if is_kodi_playing:
-                        if track_changed:
+                        if track_changed and lyrics_method == "reset_player":
                             log.info("Reopening Kodi dummy player to refresh player metadata.")
                             controller.suppress_kodi_player_events(3.0)
                             dummy_player_restart_until = asyncio.get_running_loop().time() + 3.0
@@ -742,7 +765,11 @@ async def run_session(controller: SendspinServiceController):
                                 player.updateInfoTag(list_item)
                             except Exception as e:
                                 log.warning(f"Could not update playing info tag: {e}")
-                    elif track_changed and dummy_player_restart_until > asyncio.get_running_loop().time():
+                    elif (
+                        track_changed
+                        and lyrics_method == "reset_player"
+                        and dummy_player_restart_until > asyncio.get_running_loop().time()
+                    ):
                         # A second track arrived before Kodi reported the first
                         # reopen complete. Replace its queued item with the latest tag.
                         controller.suppress_kodi_player_events(3.0)
@@ -758,6 +785,9 @@ async def run_session(controller: SendspinServiceController):
                         and (not audio_claimed or is_setting_enabled("require_dummy_playback"))
                     ):
                         await start_playback()
+
+                    if track_changed and lyrics_method == "cu_lrc":
+                        await refresh_lyrics(ADDON.getSetting("lyrics_addon_id"), title, artist, log)
                     last_seen_metadata = metadata
 
             # Handle seeking and duration sync

@@ -193,6 +193,8 @@ class TestAudioReleaseAcquireLifecycle(unittest.IsolatedAsyncioTestCase):
     @patch("service.SendspinControlClient")
     @patch("asyncio.sleep")
     async def test_audio_acquire_release_lifecycle(self, mock_sleep, mock_client_class):
+        session.ADDON._settings["lyrics_refresh_method"] = "reset_player"
+
         # Prevent actual sleeping in unit test to run instantly by using an async no-op function
         async def async_noop(*args, **kwargs):
             pass
