@@ -43,7 +43,6 @@ Open **Add-ons → My add-ons → Music add-ons → Sendspin Audio Service → C
 
 - **Static playback delay (ms)** — playback timing adjustment. Range `0`–`5000`, in `50` ms steps. Default: `0`. If using music assistant I recommend you use the web interface for this.
 - **Kodi to Sendspin volume scale** — volume multiplier; `1.0` maps levels 1:1. Default: `1.0`. Useful where the sendspin does not align with kodi at the same volume setting.
-
 ### Connection
 
 - **Sendspin server WebSocket URL (optional)** — leave blank for discovery, or enter a server URL such as `ws://192.168.1.10:8927/sendspin`. Default: blank.
@@ -58,6 +57,8 @@ Open **Add-ons → My add-ons → Music add-ons → Sendspin Audio Service → C
 - **Fallback audio device index or ALSA name** — used when automatic device detection cannot identify the output. Default: `0` (first detected ALSA playback device).
 - **Enable multi-instance guard** — prevents duplicate service instances. Default: enabled.
 - **Activate visualisation window** — opens Kodi's music visualisation during playback. Default: enabled.
+- **Lyrics refresh method** — choose how Kodi refreshes lyrics after a Sendspin track change: `CU LRC Lyrics provider` stops and relaunches the configured script; `Reset Kodi player` reopens the silent helper and reloads the active music visualisation window; `None` updates metadata without triggering a lyrics refresh. Default: `CU LRC Lyrics provider`.
+- **Lyrics provider add-on ID** — script add-on ID used by the provider method. Default: `script.cu.lrclyrics`. CU LRC Lyrics must be installed for the default provider method; if it is missing, the refresh is skipped. Other compatible script providers can be entered here.
 - **Require Kodi helper playback** — keeps Kodi's silent helper track active and releases audio if Kodi stops it while Sendspin is paused. Default: enabled.
 
 ## Troubleshooting

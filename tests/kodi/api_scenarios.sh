@@ -15,6 +15,7 @@ PODMAN_KODI_CONTAINER="sendspin-kodi-test-kodi"
 PODMAN_MOCK_CONTAINER="sendspin-control-mock"
 RUNTIME_DIR="$ROOT_DIR/tests/kodi/.runtime"
 RUNTIME_ADDON_DIR="$RUNTIME_DIR/addons/service.sendspin"
+RUNTIME_LYRICS_PROBE_DIR="$RUNTIME_DIR/addons/script.sendspin.lyricsprobe"
 RUNTIME_USERDATA_PODMAN_DIR="$RUNTIME_DIR/userdata-podman"
 
 select_free_port() {
@@ -93,9 +94,30 @@ cleanup_runtime_tree() {
 
 prepare_runtime_tree() {
   cleanup_runtime_tree
-  mkdir -p "$RUNTIME_ADDON_DIR" "$RUNTIME_USERDATA_PODMAN_DIR"
+  mkdir -p "$RUNTIME_ADDON_DIR" "$RUNTIME_LYRICS_PROBE_DIR" "$RUNTIME_USERDATA_PODMAN_DIR"
   cp -a "$ROOT_DIR/service.sendspin/." "$RUNTIME_ADDON_DIR/"
+  cp -a "$ROOT_DIR/tests/kodi/fixtures/script.sendspin.lyricsprobe/." "$RUNTIME_LYRICS_PROBE_DIR/"
   cp -a "$ROOT_DIR/tests/kodi/userdata-podman/." "$RUNTIME_USERDATA_PODMAN_DIR/"
+
+  python3 - "$RUNTIME_USERDATA_PODMAN_DIR/addon_data/service.sendspin/settings.xml" <<'PY'
+import sys
+import xml.etree.ElementTree as ET
+
+path = sys.argv[1]
+tree = ET.parse(path)
+root = tree.getroot()
+values = {
+    "lyrics_refresh_method": "cu_lrc",
+    "lyrics_addon_id": "script.sendspin.lyricsprobe",
+}
+existing = {setting.get("id"): setting for setting in root.findall("setting")}
+for setting_id, value in values.items():
+    setting = existing.get(setting_id)
+    if setting is None:
+        setting = ET.SubElement(root, "setting", {"id": setting_id})
+    setting.text = value
+tree.write(path, encoding="utf-8", xml_declaration=False)
+PY
 
   # This harness exercises the mock HTTP control API. A bundled native backend
   # switches the add-on to its Unix control socket, which the mock does not serve.
@@ -192,11 +214,13 @@ start_harness() {
     -e "TZ=${TZ:-Pacific/Auckland}" \
     -v "$RUNTIME_USERDATA_PODMAN_DIR:/config/.kodi/userdata:Z" \
     -v "$RUNTIME_ADDON_DIR:/config/.kodi/addons/service.sendspin:Z" \
+    -v "$RUNTIME_LYRICS_PROBE_DIR:/config/.kodi/addons/script.sendspin.lyricsprobe:Z" \
     matthuisman/kodi-headless:Omega
 
   wait_for_mock_api
   wait_for_kodi
   mock_post "/test/reset" "{}"
+  jsonrpc '{"jsonrpc":"2.0","method":"Addons.SetAddonEnabled","params":{"addonid":"script.sendspin.lyricsprobe","enabled":true},"id":2}' >/dev/null
   jsonrpc '{"jsonrpc":"2.0","method":"Addons.SetAddonEnabled","params":{"addonid":"service.sendspin","enabled":true},"id":2}' >/dev/null
 }
 
@@ -313,6 +337,12 @@ assert_kodi_logs() {
 
   grep -F "Track changed to: Scenario Artist - Scenario Track (Scenario Album)" "$kodi_log" >/dev/null
   grep -F "Track changed to: Scenario Artist - Paused Scenario (Scenario Album)" "$kodi_log" >/dev/null
+  local provider_invocations
+  provider_invocations="$(grep -Fc "[SendspinLyricsProbe] provider started" "$kodi_log" || true)"
+  if [ "$provider_invocations" -lt 2 ]; then
+    echo "Expected the Kodi lyrics probe to launch for track changes; saw $provider_invocations launches." >&2
+    return 1
+  fi
   if grep -E "\\[Sendspin\\].*(Fatal Startup Error|Async loop encountered an error)" "$kodi_log" >/dev/null; then
     echo "Unexpected Sendspin fatal error in Kodi log" >&2
     grep -E "\\[Sendspin\\].*(Fatal Startup Error|Async loop encountered an error)" "$kodi_log" >&2

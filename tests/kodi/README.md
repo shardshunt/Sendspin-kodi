@@ -55,6 +55,7 @@ docker compose -f tests/kodi/docker-compose.yml down
 - The add-on can call `/state` and `/control` on the configured control API.
 - Kodi logs contain the add-on startup and cleanup messages.
 - `api_scenarios.sh` checks all documented control commands: `play`, `pause`, `toggle_play_pause`, `next`, `previous`, `set_volume`, and `seek`.
+- `api_scenarios.sh` installs a small probe script and verifies Kodi launches the configured lyrics provider after track changes. It tests provider dispatch, not CU LRC's scraper/network results.
 
 ## What It Skips
 

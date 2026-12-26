@@ -86,3 +86,23 @@ msgstr ""
 msgctxt "#32019"
 msgid "Stop Kodi helper after paused minutes (0 disables)"
 msgstr ""
+
+msgctxt "#32020"
+msgid "Lyrics refresh method"
+msgstr ""
+
+msgctxt "#32021"
+msgid "CU LRC Lyrics provider"
+msgstr ""
+
+msgctxt "#32022"
+msgid "Reset Kodi player"
+msgstr ""
+
+msgctxt "#32023"
+msgid "None"
+msgstr ""
+
+msgctxt "#32024"
+msgid "Lyrics provider add-on ID"
+msgstr ""

@@ -193,6 +193,8 @@ class TestAudioReleaseAcquireLifecycle(unittest.IsolatedAsyncioTestCase):
     @patch("service.SendspinControlClient")
     @patch("asyncio.sleep")
     async def test_audio_acquire_release_lifecycle(self, mock_sleep, mock_client_class):
+        session.ADDON._settings["lyrics_refresh_method"] = "reset_player"
+
         # Prevent actual sleeping in unit test to run instantly by using an async no-op function
         async def async_noop(*args, **kwargs):
             pass
@@ -430,7 +432,9 @@ class TestAudioReleaseAcquireLifecycle(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(mock_client.release_audio.call_count, 2, "Expected release_audio to be called exactly twice")
 
         # 3. Verify Player operations:
-        self.assertEqual(len(player.play_calls), 1, "Expected player.play to be called once")
+        self.assertGreaterEqual(
+            len(player.play_calls), 2, "Expected player.play to reopen the Kodi helper when track metadata changes"
+        )
         self.assertEqual(len(player.update_info_tag_calls), 4, "Expected startup, enrichment, and reset updates")
         self.assertEqual(player.update_info_tag_calls[0].tag.getArtist(), "Mock Artist")
         self.assertEqual(
