@@ -23,12 +23,8 @@ msgctxt "#32003"
 msgid "Kodi to Sendspin volume scale"
 msgstr ""
 
-msgctxt "#32004"
-msgid "Connection"
-msgstr ""
-
 msgctxt "#32005"
-msgid "Sendspin server WebSocket URL (optional)"
+msgid "Server WebSocket URL (optional)"
 msgstr ""
 
 msgctxt "#32006"
@@ -39,24 +35,8 @@ msgctxt "#32007"
 msgid "HTTP control API URL override"
 msgstr ""
 
-msgctxt "#32008"
-msgid "Client"
-msgstr ""
-
 msgctxt "#32009"
 msgid "Native backend executable path"
-msgstr ""
-
-msgctxt "#32010"
-msgid "Playback"
-msgstr ""
-
-msgctxt "#32011"
-msgid "Advanced connection options"
-msgstr ""
-
-msgctxt "#32012"
-msgid "Client options"
 msgstr ""
 
 msgctxt "#32013"
@@ -64,11 +44,11 @@ msgid "Sendspin player name"
 msgstr ""
 
 msgctxt "#32014"
-msgid "Audio device override (e.g. hw:1,0; leave empty to auto-detect)"
+msgid "Audio device override"
 msgstr ""
 
 msgctxt "#32015"
-msgid "Fallback audio device index or ALSA name"
+msgid "Fallback audio device"
 msgstr ""
 
 msgctxt "#32016"
@@ -84,7 +64,7 @@ msgid "Require Kodi helper playback"
 msgstr ""
 
 msgctxt "#32019"
-msgid "Stop Kodi helper after paused minutes (0 disables)"
+msgid "Stop helper after paused minutes (0 disables)"
 msgstr ""
 
 msgctxt "#32020"
@@ -105,4 +85,64 @@ msgstr ""
 
 msgctxt "#32024"
 msgid "Lyrics provider add-on ID"
+msgstr ""
+
+msgctxt "#32025"
+msgid "General"
+msgstr ""
+
+msgctxt "#32026"
+msgid "Player"
+msgstr ""
+
+msgctxt "#32027"
+msgid "Server"
+msgstr ""
+
+msgctxt "#32028"
+msgid "Audio & sync"
+msgstr ""
+
+msgctxt "#32029"
+msgid "Kodi helper playback"
+msgstr ""
+
+msgctxt "#32030"
+msgid "Now Playing"
+msgstr ""
+
+msgctxt "#32031"
+msgid "Visualisation"
+msgstr ""
+
+msgctxt "#32032"
+msgid "Lyrics"
+msgstr ""
+
+msgctxt "#32033"
+msgid "Advanced"
+msgstr ""
+
+msgctxt "#32034"
+msgid "Audio device"
+msgstr ""
+
+msgctxt "#32035"
+msgid "e.g. hw:1,0; leave empty to auto-detect."
+msgstr ""
+
+msgctxt "#32036"
+msgid "Device index or ALSA name used when auto-detection finds no device."
+msgstr ""
+
+msgctxt "#32037"
+msgid "Control API"
+msgstr ""
+
+msgctxt "#32038"
+msgid "Backend"
+msgstr ""
+
+msgctxt "#32039"
+msgid "Leave empty to discover servers automatically via mDNS."
 msgstr ""
