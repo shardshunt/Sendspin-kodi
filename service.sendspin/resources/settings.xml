@@ -1,8 +1,32 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <settings version="1">
     <section id="service.sendspin">
+        <category id="general" label="32025">
+            <group id="player" label="32026">
+                <setting id="player_name" type="string" label="32013">
+                    <level>0</level>
+                    <default>Kodi</default>
+                    <control type="edit" format="string">
+                        <heading>32013</heading>
+                    </control>
+                </setting>
+            </group>
+            <group id="server" label="32027">
+                <setting id="server_url" type="string" label="32005" help="32039">
+                    <level>1</level>
+                    <default />
+                    <constraints>
+                        <allowempty>true</allowempty>
+                    </constraints>
+                    <control type="edit" format="string">
+                        <heading>32005</heading>
+                    </control>
+                </setting>
+            </group>
+        </category>
+
         <category id="playback" label="32001">
-            <group id="1" label="32010">
+            <group id="audio_sync" label="32028">
                 <setting id="delay_ms" type="integer" label="32002">
                     <level>0</level>
                     <default>0</default>
@@ -16,27 +40,98 @@
                     </control>
                 </setting>
                 <setting id="volume_scale" type="string" label="32003">
-                    <level>0</level>
+                    <level>1</level>
                     <default>1.0</default>
                     <control type="edit" format="number">
                         <heading>32003</heading>
                     </control>
                 </setting>
             </group>
+            <group id="helper_playback" label="32029">
+                <setting id="require_dummy_playback" type="boolean" label="32018">
+                    <level>1</level>
+                    <default>true</default>
+                    <control type="toggle" />
+                </setting>
+                <setting id="dummy_pause_timeout_minutes" type="integer" label="32019">
+                    <level>1</level>
+                    <default>10</default>
+                    <constraints>
+                        <minimum>0</minimum>
+                        <step>1</step>
+                        <maximum>1440</maximum>
+                    </constraints>
+                    <dependencies>
+                        <dependency type="enable" setting="require_dummy_playback" operator="is">true</dependency>
+                    </dependencies>
+                    <control type="edit" format="integer">
+                        <heading>32019</heading>
+                    </control>
+                </setting>
+            </group>
         </category>
 
-        <category id="connection" label="32004">
-            <group id="2" label="32011">
-                <setting id="server_url" type="string" label="32005">
+        <category id="now_playing" label="32030">
+            <group id="visualisation" label="32031">
+                <setting id="activate_visualisation_enabled" type="boolean" label="32017">
+                    <level>0</level>
+                    <default>true</default>
+                    <control type="toggle" />
+                </setting>
+            </group>
+            <group id="lyrics" label="32032">
+                <setting id="lyrics_refresh_method" type="string" label="32020">
+                    <level>0</level>
+                    <default>cu_lrc</default>
+                    <constraints>
+                        <options>
+                            <option label="32021">cu_lrc</option>
+                            <option label="32022">reset_player</option>
+                            <option label="32023">none</option>
+                        </options>
+                    </constraints>
+                    <control type="spinner" format="string" />
+                </setting>
+                <setting id="lyrics_addon_id" type="string" label="32024">
+                    <level>1</level>
+                    <default>script.cu.lrclyrics</default>
+                    <constraints>
+                        <allowempty>true</allowempty>
+                    </constraints>
+                    <dependencies>
+                        <dependency type="enable" setting="lyrics_refresh_method" operator="is">cu_lrc</dependency>
+                    </dependencies>
+                    <control type="edit" format="string">
+                        <heading>32024</heading>
+                    </control>
+                </setting>
+            </group>
+        </category>
+
+        <category id="advanced" label="32033">
+            <group id="audio_device" label="32034">
+                <setting id="audio_device_override" type="string" label="32014" help="32035">
                     <level>2</level>
                     <default />
                     <constraints>
                         <allowempty>true</allowempty>
                     </constraints>
                     <control type="edit" format="string">
-                        <heading>32005</heading>
+                        <heading>32014</heading>
                     </control>
                 </setting>
+                <setting id="fallback_audio_device" type="string" label="32015" help="32036">
+                    <level>0</level>
+                    <default>0</default>
+                    <dependencies>
+                        <dependency type="enable" setting="audio_device_override" operator="is" />
+                    </dependencies>
+                    <control type="edit" format="string">
+                        <heading>32015</heading>
+                    </control>
+                </setting>
+            </group>
+            <group id="control_api" label="32037">
                 <setting id="proxy_port" type="string" label="32006">
                     <level>2</level>
                     <default>59999</default>
@@ -55,10 +150,7 @@
                     </control>
                 </setting>
             </group>
-        </category>
-
-        <category id="client" label="32008">
-            <group id="3" label="32012">
+            <group id="backend" label="32038">
                 <setting id="backend_path" type="string" label="32009">
                     <level>2</level>
                     <default />
@@ -69,78 +161,10 @@
                         <heading>32009</heading>
                     </control>
                 </setting>
-                <setting id="player_name" type="string" label="32013">
-                    <level>0</level>
-                    <default>Kodi</default>
-                    <control type="edit" format="string">
-                        <heading>32013</heading>
-                    </control>
-                </setting>
-                <setting id="audio_device_override" type="string" label="32014">
-                    <level>2</level>
-                    <default />
-                    <constraints>
-                        <allowempty>true</allowempty>
-                    </constraints>
-                    <control type="edit" format="string">
-                        <heading>32014</heading>
-                    </control>
-                </setting>
-                <setting id="fallback_audio_device" type="string" label="32015">
-                    <level>0</level>
-                    <default>0</default>
-                    <control type="edit" format="string">
-                        <heading>32015</heading>
-                    </control>
-                </setting>
                 <setting id="instance_guard_enabled" type="boolean" label="32016">
                     <level>2</level>
                     <default>true</default>
                     <control type="toggle" />
-                </setting>
-                <setting id="activate_visualisation_enabled" type="boolean" label="32017">
-                    <level>0</level>
-                    <default>true</default>
-                    <control type="toggle" />
-                </setting>
-                <setting id="lyrics_refresh_method" type="string" label="32020">
-                    <level>0</level>
-                    <default>cu_lrc</default>
-                    <constraints>
-                        <options>
-                            <option label="32021">cu_lrc</option>
-                            <option label="32022">reset_player</option>
-                            <option label="32023">none</option>
-                        </options>
-                    </constraints>
-                    <control type="spinner" format="string" />
-                </setting>
-                <setting id="lyrics_addon_id" type="string" label="32024">
-                    <level>0</level>
-                    <default>script.cu.lrclyrics</default>
-                    <constraints>
-                        <allowempty>true</allowempty>
-                    </constraints>
-                    <control type="edit" format="string">
-                        <heading>32024</heading>
-                    </control>
-                </setting>
-                <setting id="require_dummy_playback" type="boolean" label="32018">
-                    <level>0</level>
-                    <default>true</default>
-                    <control type="toggle" />
-                </setting>
-                <setting id="dummy_pause_timeout_minutes" type="integer" label="32019">
-                    <level>0</level>
-                    <default>10</default>
-                    <constraints>
-                        <minimum>0</minimum>
-                        <step>1</step>
-                        <maximum>1440</maximum>
-                    </constraints>
-                    <control type="edit" format="integer">
-                        <heading>32019</heading>
-                    </control>
                 </setting>
             </group>
         </category>
