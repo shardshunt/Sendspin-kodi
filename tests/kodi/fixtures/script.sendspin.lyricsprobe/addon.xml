@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<addon id="script.sendspin.lyricsprobe" name="Sendspin Lyrics Probe" version="1.0.0" provider-name="Sendspin tests">
+  <requires>
+    <import addon="xbmc.python" version="3.0.0" />
+  </requires>
+  <extension point="xbmc.python.script" library="default.py" />
+  <extension point="xbmc.addon.metadata">
+    <summary lang="en_GB">Kodi integration test lyrics provider</summary>
+    <description lang="en_GB">Logs the current music tag when Kodi launches the provider.</description>
+    <platform>all</platform>
+  </extension>
+</addon>
